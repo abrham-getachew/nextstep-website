@@ -1,0 +1,94 @@
+import Link from "next/link";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { company, services } from "@/lib/data";
+import { NewsletterForm } from "./forms/newsletter-form";
+import { LogoMark } from "./logo";
+import { navLinks } from "@/lib/nav";
+
+export function SiteFooter() {
+  return (
+    <footer className="no-print relative overflow-hidden bg-navy-950 text-white">
+      <div className="container-page relative py-16">
+        <div className="flex flex-col justify-between gap-8 border-b border-white/10 pb-12 lg:flex-row lg:items-end">
+          <div className="max-w-lg">
+            <h2 className="font-display text-3xl font-semibold">Stay a step ahead.</h2>
+            <p className="mt-2 text-white/60">
+              Occasional insights on curriculum, assessment and teacher development in Ethiopia. No spam, unsubscribe anytime.
+            </p>
+          </div>
+          <NewsletterForm />
+        </div>
+
+        <div className="grid gap-10 pt-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <LogoMark className="size-12" />
+              <div>
+                <p className="font-display text-xl font-bold">
+                  Next<span className="text-gold-400">Step</span>
+                </p>
+                <p className="text-xs tracking-widest text-white/50 uppercase">Education Consultancy</p>
+              </div>
+            </div>
+            <p className="text-sm leading-relaxed text-white/60">{company.tagline} Professional education consultancy for schools, institutions and partners across Ethiopia.</p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold tracking-wider text-gold-300 uppercase">Explore</h3>
+            <ul className="mt-4 grid gap-2.5 text-sm text-white/70">
+              {navLinks.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="transition hover:text-white">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold tracking-wider text-gold-300 uppercase">Services</h3>
+            <ul className="mt-4 grid gap-2.5 text-sm text-white/70">
+              {services.slice(0, 6).map((s) => (
+                <li key={s.slug}>
+                  <Link href={`/services#${s.slug}`} className="capitalize transition hover:text-white">
+                    {s.name.split(" and ")[0]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold tracking-wider text-gold-300 uppercase">Contact</h3>
+            <ul className="mt-4 grid gap-3 text-sm text-white/70">
+              <li className="flex gap-3">
+                <MapPin className="size-4 shrink-0 text-gold-400" /> {company.address}
+              </li>
+              <li className="flex gap-3">
+                <Mail className="size-4 shrink-0 text-gold-400" />
+                <a href={`mailto:${company.email}`} className="hover:text-white">
+                  {company.email}
+                </a>
+              </li>
+              <li className="flex gap-3">
+                <Phone className="size-4 shrink-0 text-gold-400" />
+                <a href={`tel:${company.phone.replace(/\s/g, "")}`} className="hover:text-white">
+                  {company.phone}
+                </a>
+              </li>
+              <li className="flex gap-3">
+                <Clock className="size-4 shrink-0 text-gold-400" /> {company.hours}
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/40 sm:flex-row">
+          <p>© {new Date().getFullYear()} {company.name}. All rights reserved.</p>
+          <p>Your future, our guidance.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
