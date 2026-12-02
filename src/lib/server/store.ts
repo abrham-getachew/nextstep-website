@@ -48,7 +48,9 @@ export class StorageNotConfigured extends Error {
 /* Postgres                                                            */
 /* ------------------------------------------------------------------ */
 
-const sql = dbUrl ? neon(dbUrl) : null;
+// Neon queries are HTTP requests. Next.js may keep fetch responses in its Data Cache, which served the
+// empty build-time answer to public pages forever. Database reads must always be live.
+const sql = dbUrl ? neon(dbUrl, { fetchOptions: { cache: "no-store" } }) : null;
 let schemaReady: Promise<void> | null = null;
 
 function ensureSchema() {

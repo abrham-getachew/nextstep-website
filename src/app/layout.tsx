@@ -7,6 +7,10 @@ import { SiteHeader } from "@/components/site-header";
 import { company } from "@/lib/data";
 import "./globals.css";
 
+// Every page shows content the admin can edit (the footer alone has the contact details), so render on
+// request: a save in the dashboard is visible on the next page load, with no stale cached copies.
+export const dynamic = "force-dynamic";
+
 // Sober, institutional pairing: IBM Plex Sans for UI/body, Plex Serif for headings.
 const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex-sans", display: "swap" });
 const plexSerif = IBM_Plex_Serif({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-plex-serif", display: "swap" });
