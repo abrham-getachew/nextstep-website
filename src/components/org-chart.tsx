@@ -4,14 +4,15 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, X } from "lucide-react";
 import { useState } from "react";
-import { leadership, managerContact } from "@/lib/data";
+import { leadership } from "@/lib/data";
+import { MD_SLUG, type ManagerInfo } from "@/lib/content";
 import { EASE_OUT } from "@/lib/motion";
 import { cn, slugify } from "@/lib/utils";
 
 const [md, dgm, ad, epm, qa, rd, fa] = leadership;
 const tiers = [[md], [dgm, ad, fa], [epm, qa, rd]];
 
-export function OrgChart() {
+export function OrgChart({ manager: managerContact }: { manager: ManagerInfo }) {
   const [selected, setSelected] = useState<string | null>(ad.title);
   const role = leadership.find((r) => r.title === selected);
 
@@ -79,7 +80,7 @@ export function OrgChart() {
               </button>
               <p className="text-xs font-bold tracking-widest text-gold-600 uppercase">Leadership role</p>
               <h3 className="mt-2 pr-8 font-display text-2xl font-semibold">{role.title}</h3>
-              {role.title === managerContact.title && managerContact.name && (
+              {slugify(role.title) === MD_SLUG && managerContact.name && (
                 <div className="mt-4 rounded-xl bg-subtle p-4 text-sm">
                   <p className="font-semibold">{managerContact.name}</p>
                   {managerContact.phones.map((p) => (

@@ -9,3 +9,6 @@ next-env.d.ts
 # Local corporate npm mirror: not reachable from hosting providers
 .npmrc
 .claude/
+
+# Local storage used when no database is configured
+.data/

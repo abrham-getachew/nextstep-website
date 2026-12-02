@@ -1,5 +1,5 @@
 import { Facebook, Linkedin, MessageCircle, Music2, Send, Youtube, type LucideIcon } from "lucide-react";
-import { activeSocials, type SocialKey } from "@/lib/data";
+import type { SocialKey } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 const icons: Record<SocialKey, LucideIcon> = {
@@ -12,7 +12,15 @@ const icons: Record<SocialKey, LucideIcon> = {
 };
 
 /** Social profile buttons. Renders nothing until at least one profile URL is set in data.ts. */
-export function SocialLinks({ tone = "light", className }: { tone?: "light" | "dark"; className?: string }) {
+export function SocialLinks({
+  socials: activeSocials,
+  tone = "light",
+  className,
+}: {
+  socials: { key: SocialKey; label: string; url: string }[];
+  tone?: "light" | "dark";
+  className?: string;
+}) {
   if (activeSocials.length === 0) return null;
   return (
     <ul className={cn("flex flex-wrap gap-2", className)} aria-label="Social media">

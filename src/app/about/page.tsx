@@ -5,6 +5,8 @@ import { OrgChart } from "@/components/org-chart";
 import { Reveal } from "@/components/ui/reveal";
 import { PageHero, SectionHeading } from "@/components/ui/section";
 import { company } from "@/lib/data";
+import { managerOf } from "@/lib/content";
+import { getContent } from "@/lib/server/content";
 
 export const metadata: Metadata = {
   title: "About us",
@@ -18,7 +20,8 @@ const values = [
   { icon: Users, title: "Inclusion", text: "Education that works for every learner, in every language." },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const manager = managerOf(await getContent());
   return (
     <>
       <PageHero
@@ -95,7 +98,7 @@ export default function AboutPage() {
             description="Seven leadership roles provide strategy, academic oversight, quality assurance, research and sound administration."
           />
           <div className="mt-14">
-            <OrgChart />
+            <OrgChart manager={manager} />
           </div>
         </div>
       </section>

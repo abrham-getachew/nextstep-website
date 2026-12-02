@@ -82,12 +82,12 @@ export const socials: { key: SocialKey; label: string; url: string }[] = [
 export const activeSocials = socials.filter((s) => s.url);
 
 /**
- * Consultant photos, keyed by position slug. Drop the file in /public/team and add an entry, e.g.
- *   "mathematics-education-consultant": { src: "/team/mathematics.jpg", alt: "Mathematics Education Consultant" },
+ * Consultant photos, keyed by position slug. Drop the file in /public/photos and add an entry, e.g.
+ *   "mathematics-education-consultant": { src: "/photos/mathematics.jpg", alt: "Mathematics Education Consultant" },
  * The client will send the Mathematics specialist's photo; until then the subject icon is shown.
  */
 export const consultantPhotos: Record<string, { src: string; alt: string }> = {
-  "mathematics-education-consultant": { src: "/team/mathematics.jpg", alt: "Mathematics Education Consultant at Nextstep" },
+  "mathematics-education-consultant": { src: "/photos/mathematics.jpg", alt: "Mathematics Education Consultant at Nextstep" },
 };
 
 /* ------------------------------------------------------------------ */

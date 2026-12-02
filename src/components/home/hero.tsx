@@ -84,7 +84,7 @@ export function Hero() {
               Request a consultation
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
             </ButtonLink>
-            <ButtonLink href="/team" variant="outline" size="lg">
+            <ButtonLink href="/consultants" variant="outline" size="lg">
               Explore our experts
             </ButtonLink>
           </motion.div>

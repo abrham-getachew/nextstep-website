@@ -1,0 +1,82 @@
+import Link from "next/link";
+import { ArrowRight, FileUser, Inbox, Mail, Settings, UsersRound, type LucideIcon } from "lucide-react";
+import { getContent } from "@/lib/server/content";
+import { countSubmissions, listSubmissions } from "@/lib/server/store";
+import { AdminHeader, EmptyState, formatDate, StatusBadge } from "./ui";
+
+export const metadata = { title: "Overview" };
+
+function StatCard({ href, icon: Icon, label, value, note }: { href: string; icon: LucideIcon; label: string; value: number; note?: string }) {
+  return (
+    <Link
+      href={href}
+      className="group flex flex-col gap-3 rounded-3xl border border-line bg-card p-6 transition-[transform,border-color] duration-200 ease-out-strong hover:-translate-y-0.5 hover:border-gold-400"
+    >
+      <Icon className="size-5 text-gold-600" />
+      <p className="font-display text-4xl font-semibold tabular-nums">{value}</p>
+      <p className="text-sm text-muted">
+        {label}
+        {note && <span className="ml-1.5 rounded-full bg-gold-400 px-2 py-0.5 text-[11px] font-bold text-navy-950">{note}</span>}
+      </p>
+    </Link>
+  );
+}
+
+export default async function AdminOverview() {
+  const [counts, requests, content] = await Promise.all([countSubmissions(), listSubmissions("request"), getContent()]);
+  const latest = requests.slice(0, 5);
+
+  return (
+    <>
+      <AdminHeader title="Overview" description="Requests, applications and website content at a glance." />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard href="/admin/requests" icon={Inbox} label="Consultation requests" value={counts.request.total} note={counts.request.new ? `${counts.request.new} new` : undefined} />
+        <StatCard href="/admin/applications" icon={FileUser} label="Job applications" value={counts.application.total} note={counts.application.new ? `${counts.application.new} new` : undefined} />
+        <StatCard href="/admin/subscribers" icon={Mail} label="Newsletter subscribers" value={counts.subscriber.total} />
+        <StatCard href="/admin/consultants" icon={UsersRound} label="Consultant profiles" value={content.profiles.length} />
+      </div>
+
+      <section className="mt-10">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-display text-xl font-semibold">Latest requests</h2>
+          <Link href="/admin/requests" className="inline-flex items-center gap-1 text-sm font-semibold text-gold-700 dark:text-gold-300">
+            All requests <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        {latest.length === 0 ? (
+          <EmptyState>No consultation requests yet. They appear here as soon as someone sends the contact form.</EmptyState>
+        ) : (
+          <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card">
+            {latest.map((r) => (
+              <li key={r.id}>
+                <Link href={`/admin/requests#${r.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-4 hover:bg-subtle">
+                  <StatusBadge status={r.status} />
+                  <span className="font-semibold">{String(r.data.fullName ?? "")}</span>
+                  <span className="text-sm text-muted">{String(r.data.organization ?? "")}</span>
+                  <span className="ml-auto text-xs text-muted tabular-nums">{formatDate(r.createdAt)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-10 grid gap-4 sm:grid-cols-2">
+        <Link href="/admin/settings" className="flex items-center gap-4 rounded-3xl border border-line bg-card p-6 hover:border-gold-400">
+          <Settings className="size-5 text-gold-600" />
+          <span>
+            <span className="block font-semibold">Contact &amp; settings</span>
+            <span className="text-sm text-muted">Phones, email, address, office hours, manager and social links</span>
+          </span>
+        </Link>
+        <Link href="/admin/consultants/new" className="flex items-center gap-4 rounded-3xl border border-line bg-card p-6 hover:border-gold-400">
+          <UsersRound className="size-5 text-gold-600" />
+          <span>
+            <span className="block font-semibold">Add a consultant</span>
+            <span className="text-sm text-muted">Name, subject, photo, bio and stats</span>
+          </span>
+        </Link>
+      </section>
+    </>
+  );
+}

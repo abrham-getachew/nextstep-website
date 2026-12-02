@@ -4,13 +4,32 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { consultantPhotos, profileForPosition, subjectCategories, subjects, type Subject, type SubjectCategory } from "@/lib/data";
+import { subjectCategories, subjects, type Subject, type SubjectCategory } from "@/lib/data";
+import { profileForPosition, type ManagerInfo, type Profile } from "@/lib/content";
 import { EASE_DRAWER, EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { ManagerContact } from "./manager-contact";
 import { buttonClasses } from "./ui/button";
 
-export function SubjectExplorer() {
+type Lookup = {
+  findProfile: (slug: string) => Profile | undefined;
+  photoFor: (slug: string) => { src: string; alt: string } | undefined;
+};
+
+function useLookup(profiles: Profile[]): Lookup {
+  return useMemo(() => {
+    const findProfile = (slug: string) => profileForPosition(profiles, slug);
+    const photoFor = (slug: string) => {
+      const p = profiles.find((x) => x.positionSlug === slug && x.photo);
+      return p?.photo ? { src: p.photo, alt: p.name } : undefined;
+    };
+    return { findProfile, photoFor };
+  }, [profiles]);
+}
+
+export function SubjectExplorer({ profiles, manager }: { profiles: Profile[]; manager: ManagerInfo }) {
+  const lookup = useLookup(profiles);
+  const { findProfile, photoFor } = lookup;
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<SubjectCategory | "All">("All");
   const [open, setOpen] = useState<Subject | null>(null);
@@ -113,11 +132,11 @@ export function SubjectExplorer() {
                   className="group flex h-full w-full flex-col gap-4 rounded-3xl border border-line bg-card p-6 text-left transition-[transform,border-color,box-shadow] duration-200 ease-out-strong hover:-translate-y-1 hover:border-gold-400 hover:shadow-lg hover:shadow-navy-950/5 active:scale-[0.98]"
                 >
                   <div className="flex items-start justify-between">
-                    {consultantPhotos[s.slug] ? (
+                    {photoFor(s.slug) ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={consultantPhotos[s.slug].src}
-                        alt={consultantPhotos[s.slug].alt}
+                        src={photoFor(s.slug)!.src}
+                        alt={photoFor(s.slug)!.alt}
                         className="size-24 rounded-2xl object-cover object-top ring-2 ring-gold-400/60"
                       />
                     ) : (
@@ -129,7 +148,7 @@ export function SubjectExplorer() {
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold">{s.name}</h3>
-                    {profileForPosition(s.slug) && <p className="text-sm font-medium text-gold-700 dark:text-gold-300">{profileForPosition(s.slug)!.name}</p>}
+                    {findProfile(s.slug) && <p className="text-sm font-medium text-gold-700 dark:text-gold-300">{findProfile(s.slug)!.name}</p>}
                     <p className="mt-1 text-sm text-muted">{s.position}</p>
                   </div>
                   <span className="mt-auto inline-flex w-fit rounded-full bg-gold-50 px-2.5 py-1 text-xs font-medium text-gold-700 dark:bg-gold-400/10 dark:text-gold-300">
@@ -159,7 +178,7 @@ export function SubjectExplorer() {
         </div>
       )}
 
-      <SubjectModal subject={open} onClose={() => setOpen(null)} />
+      <SubjectModal subject={open} onClose={() => setOpen(null)} lookup={lookup} manager={manager} />
     </div>
   );
 }
@@ -177,7 +196,8 @@ function useIsDesktop() {
   );
 }
 
-function SubjectModal({ subject, onClose }: { subject: Subject | null; onClose: () => void }) {
+function SubjectModal({ subject, onClose, lookup, manager }: { subject: Subject | null; onClose: () => void; lookup: Lookup; manager: ManagerInfo }) {
+  const { findProfile, photoFor } = lookup;
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const desktop = useIsDesktop();
@@ -244,9 +264,9 @@ function SubjectModal({ subject, onClose }: { subject: Subject | null; onClose: 
             >
               <X className="size-4" />
             </button>
-            {consultantPhotos[subject.slug] ? (
+            {photoFor(subject.slug) ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={consultantPhotos[subject.slug].src} alt={consultantPhotos[subject.slug].alt} className="size-24 rounded-2xl object-cover object-top" />
+              <img src={photoFor(subject.slug)!.src} alt={photoFor(subject.slug)!.alt} className="size-24 rounded-2xl object-cover object-top" />
             ) : (
               <span className="grid size-14 place-items-center rounded-xl bg-navy-900 text-gold-300">
                 <subject.icon className="size-7" />
@@ -254,9 +274,9 @@ function SubjectModal({ subject, onClose }: { subject: Subject | null; onClose: 
             )}
             <p className="mt-5 text-xs font-bold tracking-widest text-gold-600 uppercase">{subject.category}</p>
             <h2 id="subject-modal-title" className="mt-1 font-display text-3xl font-semibold">
-              {profileForPosition(subject.slug)?.name ?? subject.position}
+              {findProfile(subject.slug)?.name ?? subject.position}
             </h2>
-            {profileForPosition(subject.slug) && <p className="mt-1 font-medium text-muted">{subject.position}</p>}
+            {findProfile(subject.slug) && <p className="mt-1 font-medium text-muted">{subject.position}</p>}
             <h3 className="mt-6 text-sm font-semibold">Subject-specific focus</h3>
             <ul className="mt-3 grid gap-2.5 text-sm text-muted">
               {subject.focus.map((f) => (
@@ -266,13 +286,13 @@ function SubjectModal({ subject, onClose }: { subject: Subject | null; onClose: 
                 </li>
               ))}
             </ul>
-            <ManagerContact className="mt-6 rounded-2xl border border-line bg-subtle p-4" />
+            <ManagerContact manager={manager} className="mt-6 rounded-2xl border border-line bg-subtle p-4" />
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href={`/contact?service=subject-consultancy&subject=${encodeURIComponent(subject.name)}`} className={buttonClasses({ variant: "gold" })}>
                 Request a consultation <ArrowRight className="size-4" />
               </Link>
-              {profileForPosition(subject.slug) && (
-                <Link href={`/team/${profileForPosition(subject.slug)!.slug}`} className={buttonClasses({ variant: "outline" })}>
+              {findProfile(subject.slug) && (
+                <Link href={`/consultants/${findProfile(subject.slug)!.slug}`} className={buttonClasses({ variant: "outline" })}>
                   View profile
                 </Link>
               )}

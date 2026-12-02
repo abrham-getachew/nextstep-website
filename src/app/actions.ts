@@ -2,6 +2,8 @@
 
 import { headers } from "next/headers";
 import { getPosition } from "@/lib/data";
+import { getContent } from "@/lib/server/content";
+import { addSubmission, listSubmissions, putMedia, StorageNotConfigured, type SubmissionKind } from "@/lib/server/store";
 import { contactSchema, fieldErrors, makeApplicationSchema, newsletterSchema } from "@/lib/validations";
 
 export type ActionResult =
@@ -26,6 +28,27 @@ function reference(prefix: string) {
   const d = new Date();
   return `${prefix}-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}-${rand}`;
 }
+
+/** Save a submission. Without storage (no database yet) it is logged so nothing is lost silently. */
+async function save(kind: SubmissionKind, data: Record<string, unknown>, file?: { bytes: Buffer; type: string; name: string }) {
+  try {
+    const fileId = file ? await putMedia(file.bytes, file.type, file.name, false) : undefined;
+    await addSubmission(kind, data, fileId);
+    return true;
+  } catch (e) {
+    if (e instanceof StorageNotConfigured) {
+      console.warn(`[${kind}] storage not configured, submission only logged`, data);
+      return true;
+    }
+    console.error(`[${kind}] could not save submission`, e);
+    return false;
+  }
+}
+
+const saveFailed = (): ActionResult => ({
+  ok: false,
+  message: "We couldn't send this right now. Please try again in a minute, or call us on 0911 72 24 43.",
+});
 
 const str = (fd: FormData, key: string) => {
   const v = fd.get(key);
@@ -55,12 +78,17 @@ export async function submitContact(fd: FormData): Promise<ActionResult> {
     return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
   }
 
-  // TODO: persist to a database / CRM and notify the team (and the requested consultant) by email.
-  console.info("[contact] new consultation request", { ...parsed.data, message: `${parsed.data.message.length} chars` });
+  if (parsed.data.consultant && !(await getContent()).profiles.some((p) => p.name === parsed.data.consultant)) {
+    return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: { consultant: "Unknown consultant" } };
+  }
+
+  const { website: _hp, consent: _c, ...request } = parsed.data;
+  const ref = reference("REQ");
+  if (!(await save("request", { ...request, reference: ref }))) return saveFailed();
 
   return {
     ok: true,
-    reference: reference("REQ"),
+    reference: ref,
     message: parsed.data.consultant
       ? `Thank you, ${parsed.data.fullName.split(" ")[0]}! ${parsed.data.consultant} will contact you within 2 working days.`
       : `Thank you, ${parsed.data.fullName.split(" ")[0]}! A consultant will contact you within 2 working days.`,
@@ -110,16 +138,19 @@ export async function submitApplication(fd: FormData): Promise<ActionResult> {
     return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: { cv: "This file doesn't look like a valid PDF or Word document" } };
   }
 
-  // TODO: store the CV in object storage and the application in a database.
-  console.info("[apply] new application", {
-    position: position.title,
-    name: `${parsed.data.firstName} ${parsed.data.lastName}`,
-    cv: `${parsed.data.cv.name} (${parsed.data.cv.size} bytes)`,
-  });
+  const { cv, website: _hp, declaration: _d, ...applicant } = parsed.data;
+  const type = isPdf ? "application/pdf" : isZip ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/msword";
+  const ref = reference("APP");
+  const saved = await save(
+    "application",
+    { ...applicant, reference: ref, positionSlug: position.slug, position: position.title, cvName: cv.name, cvSize: cv.size },
+    { bytes: Buffer.from(await cv.arrayBuffer()), type, name: cv.name },
+  );
+  if (!saved) return saveFailed();
 
   return {
     ok: true,
-    reference: reference("APP"),
+    reference: ref,
     message: `Thank you, ${parsed.data.firstName}. Your application for ${position.title} has been received.`,
   };
 }
@@ -132,5 +163,13 @@ export async function subscribeNewsletter(fd: FormData): Promise<ActionResult> {
   if (!parsed.success) {
     return { ok: false, message: "Please enter a valid email.", fieldErrors: fieldErrors(parsed.error) };
   }
+  const email = parsed.data.email;
+  try {
+    const existing = await listSubmissions("subscriber");
+    if (existing.some((s) => s.data.email === email)) return { ok: true, reference: reference("NL"), message: "You're already subscribed. Thank you!" };
+  } catch {
+    // Duplicate check is best-effort.
+  }
+  if (!(await save("subscriber", { email }))) return saveFailed();
   return { ok: true, reference: reference("NL"), message: "You're subscribed. Welcome aboard!" };
 }

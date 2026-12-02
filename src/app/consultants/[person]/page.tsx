@@ -8,41 +8,48 @@ import { ContactForm } from "@/components/forms/contact-form";
 import { ButtonLink } from "@/components/ui/button";
 import { Counter, Reveal } from "@/components/ui/reveal";
 import { Eyebrow } from "@/components/ui/section";
-import { consultantPhotos, consultantProfiles, departments, getPosition, getProfile } from "@/lib/data";
+import { departments, getPosition } from "@/lib/data";
+import { managerOf } from "@/lib/content";
+import { getContent } from "@/lib/server/content";
+
+async function findProfile(slug: string) {
+  return (await getContent()).profiles.find((p) => p.slug === slug);
+}
 
 type Props = { params: Promise<{ person: string }> };
 
-export function generateStaticParams() {
-  return consultantProfiles.map((p) => ({ person: p.slug }));
+export async function generateStaticParams() {
+  return (await getContent()).profiles.map((p) => ({ person: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { person } = await params;
-  const profile = getProfile(person);
+  const profile = await findProfile(person);
   const role = profile && getPosition(profile.positionSlug);
   if (!profile || !role) return { title: "Profile not found" };
   return {
     title: `${profile.name}, ${role.title}`,
     description: profile.bio[0],
-    openGraph: consultantPhotos[role.slug] ? { images: [consultantPhotos[role.slug].src] } : undefined,
+    openGraph: profile.photo ? { images: [profile.photo] } : undefined,
   };
 }
 
 export default async function ProfilePage({ params }: Props) {
   const { person } = await params;
-  const profile = getProfile(person);
+  const profile = await findProfile(person);
   const role = profile && getPosition(profile.positionSlug);
   if (!profile || !role) notFound();
 
-  const photo = consultantPhotos[role.slug];
+  const manager = managerOf(await getContent());
+  const photo = profile.photo ? { src: profile.photo } : undefined;
   const first = profile.name.split(" ")[0];
 
   return (
     <>
       <section className="border-b border-line pt-28 pb-14 sm:pt-36 sm:pb-20">
         <div className="container-page">
-          <Link href="/team" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-fg">
-            <ArrowLeft className="size-4" /> Our team
+          <Link href="/consultants" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-fg">
+            <ArrowLeft className="size-4" /> Consultants
           </Link>
 
           <div className="mt-8 grid items-start gap-10 md:grid-cols-[minmax(0,18rem)_1fr] lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-16">
@@ -139,7 +146,7 @@ export default async function ProfilePage({ params }: Props) {
             </Reveal>
             <Reveal delay={0.1} className="rounded-3xl bg-navy-900 p-7 text-white sm:p-9">
               <h2 className="font-display text-xl font-semibold">Prefer to talk first?</h2>
-              <ManagerContact tone="dark" className="mt-4" />
+              <ManagerContact manager={manager} tone="dark" className="mt-4" />
             </Reveal>
           </div>
         </div>

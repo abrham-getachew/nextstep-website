@@ -7,11 +7,15 @@ import { SubjectExplorer } from "@/components/subject-explorer";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { PageHero } from "@/components/ui/section";
-import { consultantPhotos, consultantProfiles, managerContact, subjects, type ConsultantProfile } from "@/lib/data";
+import { subjects } from "@/lib/data";
+import { MD_SLUG, managerOf, type ManagerInfo, type Profile } from "@/lib/content";
+import { getContent } from "@/lib/server/content";
 
 export const metadata: Metadata = {
-  title: "Our team",
+  title: "Consultants",
   description: "Subject specialists in 25 areas, from Mathematics to Early Childhood Education, and the management of Nextstep Education Consultancy.",
+  // Also served at /team (old address); tell search engines which one is the real page.
+  alternates: { canonical: "/consultants" },
 };
 
 function initials(name: string) {
@@ -27,20 +31,22 @@ function PersonCard({
   role,
   showContact,
   showPhoto = true,
+  manager,
   index,
 }: {
-  person: ConsultantProfile;
+  person: Profile;
+  manager?: ManagerInfo;
   role: string;
   showContact?: boolean;
   /** The client asked for no photo on the manager card for now: initials are shown instead. */
   showPhoto?: boolean;
   index: number;
 }) {
-  const photo = showPhoto ? consultantPhotos[person.positionSlug] : undefined;
+  const photo = showPhoto && person.photo ? { src: person.photo } : undefined;
   return (
     <Reveal delay={Math.min(index, 5) * 0.04} className="h-full">
       <Link
-        href={`/team/${person.slug}`}
+        href={`/consultants/${person.slug}`}
         className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-card transition-[transform,border-color,box-shadow] duration-200 ease-out-strong hover:-translate-y-1 hover:border-gold-400 hover:shadow-lg hover:shadow-navy-950/5 active:scale-[0.99]"
       >
         <div className="relative aspect-[4/5] overflow-hidden bg-subtle">
@@ -63,14 +69,14 @@ function PersonCard({
         <div className="flex flex-1 flex-col gap-1 p-6">
           <p className="font-display text-xl font-semibold">{person.name}</p>
           <p className="text-muted">{role}</p>
-          {showContact && (
+          {showContact && manager && (
             <ul className="mt-2 grid gap-0.5 text-sm">
-              {managerContact.phones.map((ph) => (
+              {manager.phones.map((ph) => (
                 <li key={ph.tel} className="flex items-center gap-1.5 tabular-nums">
                   <Phone className="size-3.5 text-gold-600" /> {ph.display}
                 </li>
               ))}
-              <li className="break-all text-muted">{managerContact.email}</li>
+              <li className="break-all text-muted">{manager.email}</li>
             </ul>
           )}
           <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-gold-700 dark:text-gold-300">
@@ -82,15 +88,16 @@ function PersonCard({
   );
 }
 
-const MD_SLUG = "managing-director-general-manager";
-
-export default function TeamPage() {
+export default async function ConsultantsPage() {
+  const content = await getContent();
+  const manager = managerOf(content);
+  const consultantProfiles = content.profiles;
   const managers = consultantProfiles.filter((p) => p.positionSlug === MD_SLUG || p.alsoHolds?.includes(MD_SLUG));
 
   return (
     <>
       <PageHero
-        eyebrow="Our team"
+        eyebrow="Consultants"
         title={
           <>
             The people behind <span className="text-gold-600">your next step.</span>
@@ -106,7 +113,7 @@ export default function TeamPage() {
             A specialist for each of {subjects.length} subject areas. Choose a subject to see what they focus on; requests are arranged through our Managing Director.
           </p>
           <div className="mt-10">
-            <SubjectExplorer />
+            <SubjectExplorer profiles={content.profiles} manager={manager} />
           </div>
         </div>
       </section>
@@ -116,11 +123,11 @@ export default function TeamPage() {
           <h2 className="font-display text-3xl font-semibold sm:text-4xl">Management</h2>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {managers.map((p, i) => (
-              <PersonCard key={p.slug} person={p} role={managerContact.title} showContact showPhoto={false} index={i} />
+              <PersonCard key={p.slug} person={p} role={manager.title} showContact manager={manager} showPhoto={false} index={i} />
             ))}
             <Reveal delay={0.06} className="flex flex-col justify-center rounded-3xl border border-line bg-card p-7 sm:p-9 lg:col-span-2">
               <h3 className="font-display text-2xl font-semibold">How to reach a specialist</h3>
-              <ManagerContact className="mt-4" />
+              <ManagerContact manager={manager} className="mt-4" />
               <div className="mt-6">
                 <ButtonLink href="/contact" variant="gold">
                   Request a consultation <ArrowRight className="size-4" />

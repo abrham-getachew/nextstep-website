@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { company, services } from "@/lib/data";
+import { company as brand, services } from "@/lib/data";
+import { activeSocials } from "@/lib/content";
+import { getContent } from "@/lib/server/content";
 import { NewsletterForm } from "./forms/newsletter-form";
 import { LogoMark } from "./logo";
 import { navLinks } from "@/lib/nav";
 import { SocialLinks } from "./social-links";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const content = await getContent();
+  const company = { ...brand, ...content.contact };
   return (
     <footer className="no-print relative overflow-hidden bg-navy-950 text-white">
       <div className="container-page relative py-16">
@@ -89,7 +93,7 @@ export function SiteFooter() {
                 <Clock className="mt-0.5 size-4 shrink-0 text-gold-400" /> {company.hours}
               </li>
             </ul>
-            <SocialLinks tone="dark" className="mt-5" />
+            <SocialLinks socials={activeSocials(content)} tone="dark" className="mt-5" />
           </div>
         </div>
 

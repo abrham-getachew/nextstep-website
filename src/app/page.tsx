@@ -83,7 +83,7 @@ export default function HomePage() {
               A dedicated specialist for every subject you teach.
             </h2>
           </div>
-          <ButtonLink href="/team" variant="gold">
+          <ButtonLink href="/consultants" variant="gold">
             Meet all 25 <ArrowRight className="size-4" />
           </ButtonLink>
         </div>
@@ -95,7 +95,7 @@ export default function HomePage() {
                 return (
                   <Link
                     key={`${sub.slug}-${i}`}
-                    href="/team"
+                    href="/consultants"
                     tabIndex={i >= row.length ? -1 : undefined}
                     aria-hidden={i >= row.length || undefined}
                     className="flex shrink-0 items-center gap-3 rounded-xl border border-white/15 px-5 py-4 transition-colors hover:border-gold-400 hover:bg-white/5"

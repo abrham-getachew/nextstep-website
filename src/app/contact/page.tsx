@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import { ContactForm } from "@/components/forms/contact-form";
 import { PageHero } from "@/components/ui/section";
 import { SocialLinks } from "@/components/social-links";
-import { activeSocials, company, managerContact, subjects } from "@/lib/data";
+import { subjects } from "@/lib/data";
+import { activeSocials, managerOf } from "@/lib/content";
+import { getContent } from "@/lib/server/content";
 import { SERVICE_OPTIONS } from "@/lib/validations";
 
 export const metadata: Metadata = {
@@ -52,6 +54,10 @@ export default async function ContactPage({ searchParams }: Props) {
   // Only accept known values from the URL; ignore anything else.
   const defaultService = SERVICE_OPTIONS.some((o) => o.value === sp.service) ? sp.service : undefined;
   const defaultSubject = subjects.some((s) => s.name === sp.subject) ? sp.subject : undefined;
+  const content = await getContent();
+  const company = content.contact;
+  const managerContact = managerOf(content);
+  const socials = activeSocials(content);
 
   return (
     <>
@@ -112,10 +118,10 @@ export default async function ContactPage({ searchParams }: Props) {
               )}
             </ul>
 
-            {activeSocials.length > 0 && (
+            {socials.length > 0 && (
               <div>
                 <h2 className="mb-3 font-display text-xl font-semibold">Follow and message us</h2>
-                <SocialLinks />
+                <SocialLinks socials={socials} />
               </div>
             )}
 
