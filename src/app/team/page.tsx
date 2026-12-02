@@ -21,8 +21,21 @@ function initials(name: string) {
     .join("");
 }
 
-function PersonCard({ person, role, showContact, index }: { person: ConsultantProfile; role: string; showContact?: boolean; index: number }) {
-  const photo = consultantPhotos[person.positionSlug];
+function PersonCard({
+  person,
+  role,
+  showContact,
+  showPhoto = true,
+  index,
+}: {
+  person: ConsultantProfile;
+  role: string;
+  showContact?: boolean;
+  /** The client asked for no photo on the manager card for now: initials are shown instead. */
+  showPhoto?: boolean;
+  index: number;
+}) {
+  const photo = showPhoto ? consultantPhotos[person.positionSlug] : undefined;
   return (
     <Reveal delay={Math.min(index, 5) * 0.04} className="h-full">
       <Link
@@ -110,7 +123,7 @@ export default function TeamPage() {
           <h2 className="font-display text-3xl font-semibold sm:text-4xl">Management</h2>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {managers.map((p, i) => (
-              <PersonCard key={p.slug} person={p} role={managerContact.title} showContact index={i} />
+              <PersonCard key={p.slug} person={p} role={managerContact.title} showContact showPhoto={false} index={i} />
             ))}
             <Reveal delay={0.06} className="flex flex-col justify-center rounded-3xl border border-line bg-card p-7 sm:p-9 lg:col-span-2">
               <h3 className="font-display text-2xl font-semibold">How to reach a specialist</h3>
