@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, FileUser, Inbox, Mail, Settings, UsersRound, type LucideIcon } from "lucide-react";
 import { getContent } from "@/lib/server/content";
-import { countSubmissions, listSubmissions } from "@/lib/server/store";
+import { countSubmissions, diagnose, listSubmissions } from "@/lib/server/store";
 import { AdminHeader, EmptyState, formatDate, StatusBadge } from "./ui";
 
 export const metadata = { title: "Overview" };
@@ -23,7 +23,7 @@ function StatCard({ href, icon: Icon, label, value, note }: { href: string; icon
 }
 
 export default async function AdminOverview() {
-  const [counts, requests, content] = await Promise.all([countSubmissions(), listSubmissions("request"), getContent()]);
+  const [counts, requests, content, health] = await Promise.all([countSubmissions(), listSubmissions("request"), getContent(), diagnose()]);
   const latest = requests.slice(0, 5);
 
   return (
@@ -59,6 +59,26 @@ export default async function AdminOverview() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="mt-10 rounded-3xl border border-line bg-card p-6 text-sm">
+        <h2 className="font-display text-lg font-semibold">Storage check</h2>
+        <dl className="mt-3 grid gap-1.5 sm:grid-cols-[10rem_1fr]">
+          <dt className="text-muted">Storage</dt>
+          <dd className="font-medium">{health.mode === "postgres" ? "Database (Postgres)" : health.mode === "file" ? "Local files" : "Not connected"}</dd>
+          <dt className="text-muted">Status</dt>
+          <dd className={health.ok ? "font-medium text-emerald-700 dark:text-emerald-300" : "font-medium text-red-700 dark:text-red-300"}>{health.ok ? "Working" : `Error: ${health.error}`}</dd>
+          <dt className="text-muted">Website content</dt>
+          <dd className="font-medium">{health.contentSavedAt ? `Saved (${health.contentSavedAt})` : "Nothing saved yet (showing defaults)"}</dd>
+          {health.contentShape && (
+            <>
+              <dt className="text-muted">Saved data</dt>
+              <dd className="font-mono text-xs break-all">{health.contentShape}</dd>
+            </>
+          )}
+          <dt className="text-muted">Consultants shown</dt>
+          <dd className="font-medium">{content.profiles.map((p) => p.name).join(", ")}</dd>
+        </dl>
       </section>
 
       <section className="mt-10 grid gap-4 sm:grid-cols-2">

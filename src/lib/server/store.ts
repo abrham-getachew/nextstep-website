@@ -120,6 +120,36 @@ function assertWritable() {
 /* Public API                                                          */
 /* ------------------------------------------------------------------ */
 
+/** For the dashboard: can we reach storage, and what is saved? Never includes connection details. */
+export async function diagnose(): Promise<{
+  mode: "postgres" | "file" | "none";
+  ok: boolean;
+  contentSavedAt: string | null;
+  contentShape: string | null;
+  error: string | null;
+}> {
+  const mode = storageStatus().mode;
+  if (mode === "none") return { mode, ok: false, contentSavedAt: null, contentShape: null, error: "DATABASE_URL is not set for this deployment" };
+  try {
+    if (sql) {
+      await ensureSchema();
+      const rows = (await sql`SELECT value, updated_at, jsonb_typeof(value) AS t FROM kv WHERE key = 'content'`) as { value: unknown; updated_at: string; t: string }[];
+      const r = rows[0];
+      return {
+        mode,
+        ok: true,
+        contentSavedAt: r ? new Date(r.updated_at).toISOString() : null,
+        contentShape: r ? `${r.t} / ${typeof r.value}${r.value && typeof r.value === "object" ? `: ${Object.keys(r.value).join(", ")}` : ""}` : null,
+        error: null,
+      };
+    }
+    const v = (await readFileDb()).kv.content;
+    return { mode, ok: true, contentSavedAt: v ? "saved" : null, contentShape: v ? Object.keys(v as object).join(", ") : null, error: null };
+  } catch (e) {
+    return { mode, ok: false, contentSavedAt: null, contentShape: null, error: e instanceof Error ? e.message.slice(0, 300) : String(e) };
+  }
+}
+
 export async function kvGet<T>(key: string): Promise<T | null> {
   const mode = storageStatus().mode;
   if (mode === "none") return null;
