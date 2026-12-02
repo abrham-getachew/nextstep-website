@@ -112,9 +112,18 @@ export function SubjectExplorer() {
                   className="group flex h-full w-full flex-col gap-4 rounded-3xl border border-line bg-card p-6 text-left transition-[transform,border-color,box-shadow] duration-200 ease-out-strong hover:-translate-y-1 hover:border-gold-400 hover:shadow-lg hover:shadow-navy-950/5 active:scale-[0.98]"
                 >
                   <div className="flex items-start justify-between">
-                    <span className="grid size-12 place-items-center rounded-lg bg-subtle text-navy-700 transition group-hover:bg-navy-900 group-hover:text-gold-300 dark:text-gold-300">
-                      <Icon className="size-6" />
-                    </span>
+                    {consultantPhotos[s.slug] ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={consultantPhotos[s.slug].src}
+                        alt={consultantPhotos[s.slug].alt}
+                        className="size-12 rounded-xl object-cover object-top ring-2 ring-gold-400/60"
+                      />
+                    ) : (
+                      <span className="grid size-12 place-items-center rounded-xl bg-subtle text-navy-700 transition group-hover:bg-navy-900 group-hover:text-gold-300 dark:text-gold-300">
+                        <Icon className="size-6" />
+                      </span>
+                    )}
                     <span className="text-xs font-bold text-muted tabular-nums">#{String(s.no).padStart(2, "0")}</span>
                   </div>
                   <div>

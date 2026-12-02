@@ -86,7 +86,12 @@ export const activeSocials = socials.filter((s) => s.url);
  *   "mathematics-education-consultant": { src: "/team/mathematics.jpg", alt: "Mathematics Education Consultant" },
  * The client will send the Mathematics specialist's photo; until then the subject icon is shown.
  */
-export const consultantPhotos: Record<string, { src: string; alt: string }> = {};
+export const consultantPhotos: Record<string, { src: string; alt: string }> = {
+  "mathematics-education-consultant": { src: "/team/mathematics.jpg", alt: "Mathematics Education Consultant at Nextstep" },
+};
+
+/** Names of people in each role, keyed by position slug. Shown on the Team page once known. */
+export const teamNames: Record<string, string> = {};
 
 /* ------------------------------------------------------------------ */
 /* Departments                                                         */

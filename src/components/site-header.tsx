@@ -74,13 +74,13 @@ export function SiteHeader() {
             <Logo />
           </Link>
 
-          <ul className="hidden items-center gap-1 lg:flex">
+          <ul className="hidden items-center gap-1 xl:flex">
             {navLinks.slice(1).map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
                   className={cn(
-                    "relative rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                    "relative rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                     isActive(l.href) ? "bg-subtle text-fg ring-1 ring-line" : "text-muted hover:text-fg",
                   )}
                   aria-current={isActive(l.href) ? "page" : undefined}
@@ -99,7 +99,7 @@ export function SiteHeader() {
             </ButtonLink>
             <button
               type="button"
-              className="grid size-10 place-items-center rounded-full border border-line bg-card transition-transform duration-150 ease-out-strong active:scale-[0.97] lg:hidden"
+              className="grid size-10 place-items-center rounded-full border border-line bg-card transition-transform duration-150 ease-out-strong active:scale-[0.97] xl:hidden"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-controls="mobile-menu"
@@ -118,7 +118,7 @@ export function SiteHeader() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1, transition: { duration: 0.2, ease: EASE_OUT } }}
               exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15, ease: EASE_OUT } }}
-              className="mt-3 max-h-[calc(100dvh-6rem)] origin-top-right overflow-y-auto overscroll-contain rounded-3xl border border-line bg-card p-3 shadow-xl shadow-navy-950/10 lg:hidden"
+              className="mt-3 max-h-[calc(100dvh-6rem)] origin-top-right overflow-y-auto overscroll-contain rounded-3xl border border-line bg-card p-3 shadow-xl shadow-navy-950/10 xl:hidden"
             >
               <ul className="flex flex-col">
                 {navLinks.map((l, i) => (
