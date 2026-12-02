@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowLeft, CircleCheck, FileText, Mail, Phone, Users } from "lucide-react";
+import { ArrowDown, ArrowLeft, CircleCheck, FileText, Users } from "lucide-react";
+import { DirectContact } from "@/components/direct-contact";
 import { ContactForm } from "@/components/forms/contact-form";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { Eyebrow } from "@/components/ui/section";
-import { company, consultantPhotos, consultantProfiles, departments, getPosition, getProfile } from "@/lib/data";
+import { consultantPhotos, consultantProfiles, departments, getPosition, getProfile } from "@/lib/data";
 
 type Props = { params: Promise<{ person: string }> };
 
@@ -74,9 +75,10 @@ export default async function ProfilePage({ params }: Props) {
                 <ButtonLink href="#request" variant="gold" size="lg">
                   Request a consultation <ArrowDown className="size-4" />
                 </ButtonLink>
-                <ButtonLink href={`tel:${company.phones[0].tel}`} variant="outline" size="lg">
-                  <Phone className="size-4" /> {company.phones[0].display}
-                </ButtonLink>
+              </div>
+              <div className="rounded-2xl border border-line bg-card p-5">
+                <p className="mb-3 text-sm font-semibold">Message or call {first} directly</p>
+                <DirectContact contact={profile.contact} name={profile.name} subject={profile.subject} />
               </div>
             </Reveal>
           </div>
@@ -111,20 +113,7 @@ export default async function ProfilePage({ params }: Props) {
             </Reveal>
             <Reveal delay={0.1} className="rounded-3xl bg-navy-900 p-7 text-white sm:p-9">
               <h2 className="font-display text-xl font-semibold">Prefer to talk first?</h2>
-              <ul className="mt-4 grid gap-2 text-sm text-white/80">
-                {company.phones.map((p) => (
-                  <li key={p.tel}>
-                    <a href={`tel:${p.tel}`} className="inline-flex items-center gap-2 tabular-nums hover:text-white">
-                      <Phone className="size-4 text-gold-400" /> {p.display}
-                    </a>
-                  </li>
-                ))}
-                <li>
-                  <a href={`mailto:${company.email}`} className="inline-flex items-center gap-2 break-all hover:text-white">
-                    <Mail className="size-4 text-gold-400" /> {company.email}
-                  </a>
-                </li>
-              </ul>
+              <DirectContact contact={profile.contact} name={profile.name} subject={profile.subject} tone="dark" className="mt-4" />
               <Link href={`/careers/${role.slug}`} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-300 hover:text-gold-200">
                 <FileText className="size-4" /> Role description
               </Link>

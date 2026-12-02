@@ -26,8 +26,8 @@ function TeamCard({ p, index }: { p: Position; index: number }) {
   const photo = consultantPhotos[p.slug];
   const name = nameFor(p);
   const Icon = p.icon;
-  const isManager = p.title === managerContact.title && !!managerContact.name;
   const profile = profileForPosition(p.slug);
+  const contact = profile?.contact ?? (p.title === managerContact.title && managerContact.name ? managerContact : null);
 
   return (
     <Reveal delay={Math.min(index, 5) * 0.04} className="h-full">
@@ -73,14 +73,14 @@ function TeamCard({ p, index }: { p: Position; index: number }) {
         <div className="flex flex-1 flex-col gap-1 p-5">
           {name && <p className="font-display text-lg font-semibold">{name}</p>}
           <p className={name ? "text-sm text-muted" : "font-semibold"}>{p.title}</p>
-          {isManager && (
+          {contact && (
             <ul className="mt-2 grid gap-0.5 text-sm">
-              {managerContact.phones.map((ph) => (
+              {contact.phones.map((ph) => (
                 <li key={ph.tel} className="flex items-center gap-1.5 tabular-nums">
                   <Phone className="size-3.5 text-gold-600" /> {ph.display}
                 </li>
               ))}
-              <li className="break-all text-muted">{managerContact.email}</li>
+              <li className="break-all text-muted">{contact.email}</li>
             </ul>
           )}
           <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-semibold text-gold-700 dark:text-gold-300">

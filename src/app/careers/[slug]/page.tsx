@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight, Briefcase, Clock, GraduationCap, MapPin, UserChe
 import type { ReactNode } from "react";
 import { JdToc, PrintButton } from "@/components/jd-toc";
 import { ButtonLink } from "@/components/ui/button";
-import { consultantPhotos, departments, getPosition, positions, profileForPosition } from "@/lib/data";
+import { consultantPhotos, departments, getPosition, officeContact, positions, profileForPosition } from "@/lib/data";
+import { DirectContact } from "@/components/direct-contact";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -52,6 +53,7 @@ export default async function PositionPage({ params }: Props) {
   if (!p) notFound();
 
   const Icon = p.icon;
+  const holder = profileForPosition(p.slug);
   const related = positions.filter((r) => r.department === p.department && r.slug !== p.slug && (!p.category || r.category === p.category)).slice(0, 3);
 
   return (
@@ -168,9 +170,15 @@ export default async function PositionPage({ params }: Props) {
             </div>
           </article>
 
-          <aside className="no-print flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
+          <aside className="no-print flex flex-col gap-6 lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pb-1">
             <div className="hidden lg:block">
               <JdToc />
+            </div>
+            <div className="rounded-xl border border-line bg-card p-5">
+              <p className="mb-3 text-xs font-bold tracking-widest text-muted uppercase">
+                {holder ? `Contact ${holder.name}` : "Contact this team"}
+              </p>
+              <DirectContact contact={holder?.contact ?? officeContact} name={holder?.name} subject={holder?.subject} layout="grid" />
             </div>
             {related.length > 0 && (
               <div className="rounded-xl border border-line bg-card p-5">

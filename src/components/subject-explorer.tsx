@@ -4,9 +4,10 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { consultantPhotos, profileForPosition, subjectCategories, subjects, type Subject, type SubjectCategory } from "@/lib/data";
+import { consultantPhotos, officeContact, profileForPosition, subjectCategories, subjects, type Subject, type SubjectCategory } from "@/lib/data";
 import { EASE_DRAWER, EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { DirectContact } from "./direct-contact";
 import { buttonClasses } from "./ui/button";
 
 export function SubjectExplorer() {
@@ -232,7 +233,7 @@ function SubjectModal({ subject, onClose }: { subject: Subject | null; onClose: 
             animate={{ ...shown, transition: desktop ? { duration: 0.2, ease: EASE_OUT } : { duration: 0.4, ease: EASE_DRAWER } }}
             exit={{ ...hidden, transition: { duration: desktop ? 0.15 : 0.25, ease: EASE_OUT } }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg rounded-t-3xl border border-line bg-card p-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:rounded-xl"
+            className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-line bg-card p-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:rounded-xl"
           >
             <button
               ref={closeRef}
@@ -265,7 +266,19 @@ function SubjectModal({ subject, onClose }: { subject: Subject | null; onClose: 
                 </li>
               ))}
             </ul>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-6 rounded-2xl border border-line bg-subtle p-4">
+              <p className="mb-3 text-sm font-semibold">
+                {profileForPosition(subject.slug)
+                  ? `Message or call ${profileForPosition(subject.slug)!.name.split(" ")[0]} directly`
+                  : `Reach the ${subject.name} specialist through our office`}
+              </p>
+              <DirectContact
+                contact={profileForPosition(subject.slug)?.contact ?? officeContact}
+                name={profileForPosition(subject.slug)?.name}
+                subject={subject.name}
+              />
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
               {profileForPosition(subject.slug) ? (
                 <>
                   <Link href={`/team/${profileForPosition(subject.slug)!.slug}#request`} className={buttonClasses({ variant: "gold" })}>
