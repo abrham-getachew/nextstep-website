@@ -46,10 +46,22 @@ function TeamCard({ p, index }: { p: Position; index: number }) {
             />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-              <span className="grid size-16 place-items-center rounded-2xl bg-card text-navy-700 ring-1 ring-line dark:text-gold-300">
-                <Icon className="size-7" />
-              </span>
-              <span className="rounded-full bg-card px-3 py-1 text-[11px] font-medium text-muted ring-1 ring-line">Profile coming soon</span>
+              {name ? (
+                <span className="grid size-24 place-items-center rounded-full bg-navy-900 font-display text-3xl font-semibold text-gold-300" aria-hidden>
+                  {name
+                    .split(" ")
+                    .map((w) => w[0])
+                    .slice(0, 2)
+                    .join("")}
+                </span>
+              ) : (
+                <>
+                  <span className="grid size-16 place-items-center rounded-2xl bg-card text-navy-700 ring-1 ring-line dark:text-gold-300">
+                    <Icon className="size-7" />
+                  </span>
+                  <span className="rounded-full bg-card px-3 py-1 text-[11px] font-medium text-muted ring-1 ring-line">Profile coming soon</span>
+                </>
+              )}
             </div>
           )}
           {p.isReferenceExample && (

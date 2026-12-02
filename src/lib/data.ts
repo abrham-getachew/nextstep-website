@@ -62,7 +62,7 @@ export const company = {
  * Rendered only once `name` is filled in.
  */
 export const managerContact = {
-  name: "",
+  name: "Tilahun Belayneh",
   title: "Managing Director / General Manager",
   phones: company.phones,
   email: company.email,
@@ -98,6 +98,8 @@ export type ConsultantProfile = {
   slug: string;
   name: string;
   positionSlug: string;
+  /** Other roles this person holds (position slugs). */
+  alsoHolds?: string[];
   subject?: string;
   bio: string[];
   helpsWith: string[];
@@ -110,9 +112,10 @@ export const consultantProfiles: ConsultantProfile[] = [
     slug: "tilahun-belayneh",
     name: "Tilahun Belayneh",
     positionSlug: "mathematics-education-consultant",
+    alsoHolds: ["managing-director-general-manager"],
     subject: "Mathematics",
     bio: [
-      "Tilahun Belayneh is Nextstep's Mathematics Education Consultant. He offers mathematics consultancy to anyone who wants it: schools, teachers, parents and students.",
+      "Tilahun Belayneh is the Managing Director of Nextstep Education Consultancy and its Mathematics Education Consultant. He offers mathematics consultancy to anyone who wants it: schools, teachers, parents and students.",
       "He helps strengthen how mathematics is taught and learned, from curriculum and lesson planning to assessment, exam preparation and support for learners who find mathematics difficult.",
     ],
     helpsWith: [
@@ -128,10 +131,13 @@ export const consultantProfiles: ConsultantProfile[] = [
 ];
 
 export const getProfile = (slug: string) => consultantProfiles.find((p) => p.slug === slug);
-export const profileForPosition = (positionSlug: string) => consultantProfiles.find((p) => p.positionSlug === positionSlug);
+export const profileForPosition = (positionSlug: string) =>
+  consultantProfiles.find((p) => p.positionSlug === positionSlug || p.alsoHolds?.includes(positionSlug));
 
 /** Names of people in each role, keyed by position slug. */
-export const teamNames: Record<string, string> = Object.fromEntries(consultantProfiles.map((p) => [p.positionSlug, p.name]));
+export const teamNames: Record<string, string> = Object.fromEntries(
+  consultantProfiles.flatMap((p) => [p.positionSlug, ...(p.alsoHolds ?? [])].map((slug) => [slug, p.name])),
+);
 
 /* ------------------------------------------------------------------ */
 /* Departments                                                         */

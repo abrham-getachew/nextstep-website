@@ -61,7 +61,9 @@ export default async function ProfilePage({ params }: Props) {
               <Eyebrow>{departments[role.department].name}</Eyebrow>
               <div>
                 <h1 className="font-display text-4xl leading-tight font-semibold text-balance sm:text-5xl lg:text-6xl">{profile.name}</h1>
-                <p className="mt-2 text-lg font-medium text-gold-700 dark:text-gold-300">{role.title}</p>
+                <p className="mt-2 text-lg font-medium text-gold-700 dark:text-gold-300">
+                  {[...(profile.alsoHolds ?? []).map((s) => getPosition(s)?.title), role.title].filter(Boolean).join(" · ")}
+                </p>
               </div>
               <div className="grid max-w-2xl gap-3 text-lg leading-relaxed text-muted">
                 {profile.bio.map((para) => (
