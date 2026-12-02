@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BriefcaseBusiness, ExternalLink, FileUser, Inbox, LayoutDashboard, LogOut, Mail, Menu, Settings, Star, UsersRound, X, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, ExternalLink, FileUser, Inbox, LayoutDashboard, Mail, Menu, Settings, Star, UsersRound, X, type LucideIcon } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { cn } from "@/lib/utils";
-import { logoutAction } from "../actions";
+import { SignOutButton } from "./sign-out-button";
 
 type Item = { href: string; label: string; icon: LucideIcon; badge?: keyof Badges };
 type Badges = { requests: number; applications: number };
@@ -97,11 +97,7 @@ export function AdminNav({ user, badges }: { user: string; badges: Badges }) {
           >
             <ExternalLink className="size-4" /> View website
           </a>
-          <form action={logoutAction}>
-            <button type="submit" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-subtle hover:text-fg">
-              <LogOut className="size-4" /> Sign out <span className="ml-auto truncate text-xs">{user}</span>
-            </button>
-          </form>
+          <SignOutButton user={user} />
         </div>
       </aside>
     </>
