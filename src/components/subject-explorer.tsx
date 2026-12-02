@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { consultantPhotos, subjectCategories, subjects, type Subject, type SubjectCategory } from "@/lib/data";
+import { consultantPhotos, profileForPosition, subjectCategories, subjects, type Subject, type SubjectCategory } from "@/lib/data";
 import { EASE_DRAWER, EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { buttonClasses } from "./ui/button";
@@ -128,6 +128,7 @@ export function SubjectExplorer() {
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold">{s.name}</h3>
+                    {profileForPosition(s.slug) && <p className="text-sm font-medium text-gold-700 dark:text-gold-300">{profileForPosition(s.slug)!.name}</p>}
                     <p className="mt-1 text-sm text-muted">{s.position}</p>
                   </div>
                   <span className="mt-auto inline-flex w-fit rounded-full bg-gold-50 px-2.5 py-1 text-xs font-medium text-gold-700 dark:bg-gold-400/10 dark:text-gold-300">
@@ -252,8 +253,9 @@ function SubjectModal({ subject, onClose }: { subject: Subject | null; onClose: 
             )}
             <p className="mt-5 text-xs font-bold tracking-widest text-gold-600 uppercase">{subject.category}</p>
             <h2 id="subject-modal-title" className="mt-1 font-display text-3xl font-semibold">
-              {subject.position}
+              {profileForPosition(subject.slug)?.name ?? subject.position}
             </h2>
+            {profileForPosition(subject.slug) && <p className="mt-1 font-medium text-muted">{subject.position}</p>}
             <h3 className="mt-6 text-sm font-semibold">Subject-specific focus</h3>
             <ul className="mt-3 grid gap-2.5 text-sm text-muted">
               {subject.focus.map((f) => (
@@ -264,12 +266,25 @@ function SubjectModal({ subject, onClose }: { subject: Subject | null; onClose: 
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={`/contact?service=subject-consultancy&subject=${encodeURIComponent(subject.name)}`} className={buttonClasses({ variant: "gold" })}>
-                Request this expert <ArrowRight className="size-4" />
-              </Link>
-              <Link href={`/careers/${subject.slug}`} className={buttonClasses({ variant: "outline" })}>
-                View job description
-              </Link>
+              {profileForPosition(subject.slug) ? (
+                <>
+                  <Link href={`/team/${profileForPosition(subject.slug)!.slug}#request`} className={buttonClasses({ variant: "gold" })}>
+                    Request {profileForPosition(subject.slug)!.name.split(" ")[0]} <ArrowRight className="size-4" />
+                  </Link>
+                  <Link href={`/team/${profileForPosition(subject.slug)!.slug}`} className={buttonClasses({ variant: "outline" })}>
+                    View profile
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href={`/contact?service=subject-consultancy&subject=${encodeURIComponent(subject.name)}`} className={buttonClasses({ variant: "gold" })}>
+                    Request this expert <ArrowRight className="size-4" />
+                  </Link>
+                  <Link href={`/careers/${subject.slug}`} className={buttonClasses({ variant: "outline" })}>
+                    View job description
+                  </Link>
+                </>
+              )}
             </div>
           </motion.div>
         </motion.div>

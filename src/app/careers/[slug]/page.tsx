@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Briefcase, Clock, GraduationCap, MapPin, UserChe
 import type { ReactNode } from "react";
 import { JdToc, PrintButton } from "@/components/jd-toc";
 import { ButtonLink } from "@/components/ui/button";
-import { consultantPhotos, departments, getPosition, positions } from "@/lib/data";
+import { consultantPhotos, departments, getPosition, positions, profileForPosition } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -77,6 +77,14 @@ export default async function PositionPage({ params }: Props) {
                   </span>
                 )}
                 <h1 className="font-display text-3xl font-semibold text-balance sm:text-5xl">{p.title}</h1>
+                {profileForPosition(p.slug) && (
+                  <Link
+                    href={`/team/${profileForPosition(p.slug)!.slug}`}
+                    className="no-print mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-700 hover:underline dark:text-gold-300"
+                  >
+                    Held by {profileForPosition(p.slug)!.name}: view profile and request a consultation →
+                  </Link>
+                )}
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
                   <span className="flex items-center gap-1.5"><Briefcase className="size-4" />{departments[p.department].name}</span>
                   <span className="flex items-center gap-1.5"><MapPin className="size-4" />{p.dutyStation}</span>

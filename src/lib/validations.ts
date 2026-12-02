@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { degreeRank, services, subjects, type Degree } from "./data";
+import { consultantProfiles, degreeRank, services, subjects, type Degree } from "./data";
 
 /* ------------------------------------------------------------------ */
 /* Primitives                                                           */
@@ -142,6 +142,11 @@ export const contactSchema = z
       .min(30, "Please give a bit more detail (at least 30 characters)")
       .max(2000, "Message must be at most 2,000 characters"),
     consent: requiredCheck("Please agree to be contacted about your request"),
+    // Set when the request is made from a consultant's profile page.
+    consultant: z
+      .string()
+      .optional()
+      .refine((v) => !v || consultantProfiles.some((p) => p.name === v), "Unknown consultant"),
     website: honeypot,
   })
   .refine((d) => d.service !== "subject-consultancy" || subjectNames.includes(d.subject ?? ""), {

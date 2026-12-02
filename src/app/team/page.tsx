@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Phone } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { PageHero } from "@/components/ui/section";
-import { consultantPhotos, departments, managerContact, positions, teamNames, type Position } from "@/lib/data";
+import { consultantPhotos, departments, managerContact, positions, profileForPosition, teamNames, type Position } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Our team",
@@ -27,11 +27,12 @@ function TeamCard({ p, index }: { p: Position; index: number }) {
   const name = nameFor(p);
   const Icon = p.icon;
   const isManager = p.title === managerContact.title && !!managerContact.name;
+  const profile = profileForPosition(p.slug);
 
   return (
     <Reveal delay={Math.min(index, 5) * 0.04} className="h-full">
       <Link
-        href={`/careers/${p.slug}`}
+        href={profile ? `/team/${profile.slug}` : `/careers/${p.slug}`}
         className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-card transition-[transform,border-color,box-shadow] duration-200 ease-out-strong hover:-translate-y-1 hover:border-gold-400 hover:shadow-lg hover:shadow-navy-950/5 active:scale-[0.99]"
       >
         <div className="relative aspect-[4/5] overflow-hidden bg-subtle">
@@ -71,7 +72,7 @@ function TeamCard({ p, index }: { p: Position; index: number }) {
             </ul>
           )}
           <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-semibold text-gold-700 dark:text-gold-300">
-            View role <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            {profile ? "View profile" : "View role"} <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </span>
         </div>
       </Link>

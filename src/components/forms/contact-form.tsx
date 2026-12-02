@@ -32,10 +32,20 @@ const empty: ContactInput = {
   contactMethod: "email",
   message: "",
   consent: false,
+  consultant: "",
   website: "",
 };
 
-export function ContactForm({ defaultService, defaultSubject }: { defaultService?: string; defaultSubject?: string }) {
+export function ContactForm({
+  defaultService,
+  defaultSubject,
+  consultant,
+}: {
+  defaultService?: string;
+  defaultSubject?: string;
+  /** When set, the request is addressed to this consultant (profile pages). */
+  consultant?: string;
+}) {
   const [done, setDone] = useState<{ reference: string; message: string } | null>(null);
 
   const {
@@ -50,7 +60,7 @@ export function ContactForm({ defaultService, defaultSubject }: { defaultService
     resolver: zodResolver(contactSchema),
     mode: "onTouched",
     reValidateMode: "onChange",
-    defaultValues: { ...empty, service: defaultService ?? "", subject: defaultSubject ?? "" },
+    defaultValues: { ...empty, service: defaultService ?? "", subject: defaultSubject ?? "", consultant: consultant ?? "" },
   });
 
   const service = watch("service");
@@ -70,7 +80,7 @@ export function ContactForm({ defaultService, defaultSubject }: { defaultService
       const res = await submitContact(fd);
       if (res.ok) {
         setDone({ reference: res.reference, message: res.message });
-        reset(empty);
+        reset({ ...empty, service: defaultService ?? "", subject: defaultSubject ?? "", consultant: consultant ?? "" });
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (res.fieldErrors) {
         const entries = Object.entries(res.fieldErrors);
@@ -115,7 +125,15 @@ export function ContactForm({ defaultService, defaultSubject }: { defaultService
 
   return (
     <form onSubmit={onSubmit} noValidate className="relative rounded-3xl border border-line bg-card p-6 sm:p-10">
-      <h2 className="font-display text-2xl font-semibold">Request a consultation</h2>
+      <h2 className="font-display text-2xl font-semibold">
+        {consultant ? `Request a consultation with ${consultant.split(" ")[0]}` : "Request a consultation"}
+      </h2>
+      {consultant && (
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-gold-50 px-3 py-1 text-sm font-medium text-gold-700 dark:bg-gold-400/10 dark:text-gold-300">
+          Your request goes directly to {consultant}
+        </p>
+      )}
+      <input type="hidden" {...register("consultant")} />
       <p className="mt-1 text-sm text-muted">
         Fields marked <span className="text-gold-600">*</span> are required.
       </p>

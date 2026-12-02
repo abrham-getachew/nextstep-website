@@ -90,8 +90,48 @@ export const consultantPhotos: Record<string, { src: string; alt: string }> = {
   "mathematics-education-consultant": { src: "/team/mathematics.jpg", alt: "Mathematics Education Consultant at Nextstep" },
 };
 
-/** Names of people in each role, keyed by position slug. Shown on the Team page once known. */
-export const teamNames: Record<string, string> = {};
+/* ------------------------------------------------------------------ */
+/* Consultant profiles (real people)                                   */
+/* ------------------------------------------------------------------ */
+
+export type ConsultantProfile = {
+  slug: string;
+  name: string;
+  positionSlug: string;
+  subject?: string;
+  bio: string[];
+  helpsWith: string[];
+  worksWith: string[];
+};
+
+// Only facts the client has given: name, role and that he consults for anyone who wants support.
+export const consultantProfiles: ConsultantProfile[] = [
+  {
+    slug: "tilahun-belayneh",
+    name: "Tilahun Belayneh",
+    positionSlug: "mathematics-education-consultant",
+    subject: "Mathematics",
+    bio: [
+      "Tilahun Belayneh is Nextstep's Mathematics Education Consultant. He offers mathematics consultancy to anyone who wants it: schools, teachers, parents and students.",
+      "He helps strengthen how mathematics is taught and learned, from curriculum and lesson planning to assessment, exam preparation and support for learners who find mathematics difficult.",
+    ],
+    helpsWith: [
+      "Building conceptual understanding, problem solving and mathematical reasoning",
+      "Support for learners who struggle with foundational mathematics",
+      "Lesson plans, worked examples and teaching materials",
+      "Competency-based tests, model questions and national-exam preparation",
+      "Training and classroom feedback for mathematics teachers",
+      "Reviewing mathematics curricula, textbooks and teachers' guides",
+    ],
+    worksWith: ["Schools and school leaders", "Mathematics teachers", "Parents and students", "Education offices and NGOs"],
+  },
+];
+
+export const getProfile = (slug: string) => consultantProfiles.find((p) => p.slug === slug);
+export const profileForPosition = (positionSlug: string) => consultantProfiles.find((p) => p.positionSlug === positionSlug);
+
+/** Names of people in each role, keyed by position slug. */
+export const teamNames: Record<string, string> = Object.fromEntries(consultantProfiles.map((p) => [p.positionSlug, p.name]));
 
 /* ------------------------------------------------------------------ */
 /* Departments                                                         */

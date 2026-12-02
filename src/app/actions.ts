@@ -48,19 +48,22 @@ export async function submitContact(fd: FormData): Promise<ActionResult> {
     contactMethod: str(fd, "contactMethod"),
     message: str(fd, "message"),
     consent: str(fd, "consent") === "true",
+    consultant: str(fd, "consultant") || undefined,
     website: str(fd, "website"),
   });
   if (!parsed.success) {
     return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
   }
 
-  // TODO: persist to a database / CRM and notify the team by email.
+  // TODO: persist to a database / CRM and notify the team (and the requested consultant) by email.
   console.info("[contact] new consultation request", { ...parsed.data, message: `${parsed.data.message.length} chars` });
 
   return {
     ok: true,
     reference: reference("REQ"),
-    message: `Thank you, ${parsed.data.fullName.split(" ")[0]}! A consultant will contact you within 2 working days.`,
+    message: parsed.data.consultant
+      ? `Thank you, ${parsed.data.fullName.split(" ")[0]}! ${parsed.data.consultant} will contact you within 2 working days.`
+      : `Thank you, ${parsed.data.fullName.split(" ")[0]}! A consultant will contact you within 2 working days.`,
   };
 }
 
