@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { subjects } from "./data";
+import { isManagementRole, isSubjectRole } from "./content";
+import { positions } from "./data";
 
 const httpsUrl = (label: string) =>
   z
@@ -82,8 +83,9 @@ export const profileSchema = z
       .min(1, "Name is required")
       .max(80, "Name is too long")
       .regex(/^[\p{L}\s.'-]{2,}$/u, "Use letters only"),
-    positionSlug: z.string().refine((v) => subjects.some((s) => s.slug === v), "Choose a subject"),
-    isManager: z.boolean(),
+    positionSlug: z.string().refine((v) => isSubjectRole(v) || isManagementRole(v), "Choose a role"),
+    /** Optional management role held as well, e.g. a subject consultant who is also the Managing Director. */
+    extraRole: z.string().refine((v) => v === "" || isManagementRole(v), "Choose a management role"),
     bio: z
       .string()
       .trim()
@@ -98,17 +100,42 @@ export const profileSchema = z
     helpsWith: lines(12, 200, "How they can help").refine((a) => a.length > 0, "Add at least one line"),
     worksWith: lines(10, 60, "Works with"),
     showStats: z.boolean(),
-    rating: optionalNumber(0, 5, "Rating must be between 0 and 5"),
-    reviews: optionalNumber(0, 1_000_000, "Enter a whole number", true),
     consultations: optionalNumber(0, 10_000_000, "Enter a whole number", true),
     removePhoto: z.boolean(),
   })
   .superRefine((d, ctx) => {
-    if (!d.showStats) return;
-    for (const key of ["rating", "reviews", "consultations"] as const) {
-      if (d[key] === "") ctx.addIssue({ code: "custom", path: [key], message: "Required when stats are shown" });
-    }
+    if (d.extraRole && d.extraRole === d.positionSlug) ctx.addIssue({ code: "custom", path: ["extraRole"], message: "This is already their main role" });
+    if (d.showStats && d.consultations === "") ctx.addIssue({ code: "custom", path: ["consultations"], message: "Required when shown" });
   });
+
+export const jobSchema = z.object({
+  id: z.string().max(60),
+  positionSlug: z.string().refine((v) => positions.some((p) => p.slug === v), "Choose a role"),
+  title: z.string().trim().max(120, "Title is too long"),
+  openings: z
+    .string()
+    .trim()
+    .refine((v) => /^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 500, "Enter a number from 1 to 500")
+    .transform(Number),
+  employmentType: z.enum(["Full-time", "Part-time", "Contract"], { message: "Choose a type" }),
+  location: z.string().trim().min(2, "Location is required").max(100, "Too long"),
+  deadline: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))), "Enter a valid date"),
+  summary: z.string().trim().min(20, "Write at least 20 characters").max(2000, "At most 2,000 characters"),
+  open: z.boolean(),
+});
+
+export const clientSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Client name is required")
+    .max(80, "Name is too long")
+    .regex(/^[\p{L}\s.'-]{2,}$/u, "Use letters only"),
+  consultantSlug: z.string().min(1, "Choose a consultant").max(100),
+});
 
 export const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
 

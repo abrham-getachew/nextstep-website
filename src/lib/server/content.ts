@@ -15,6 +15,7 @@ export const getContent = cache(async (): Promise<SiteContent> => {
       manager: { ...defaultContent.manager, ...saved.manager },
       socials: saved.socials ?? defaultContent.socials,
       profiles: saved.profiles ?? defaultContent.profiles,
+      jobs: saved.jobs ?? defaultContent.jobs,
     };
   } catch (e) {
     console.error("[content] falling back to defaults:", e);

@@ -104,14 +104,14 @@ export type ConsultantProfile = {
   bio: string[];
   helpsWith: string[];
   worksWith: string[];
-  /** Shown on the profile page. */
+  /** Shown on the profile page. The rating comes from real client reviews, not from here. */
   stats?: {
-    /** Average client rating out of 5. */
-    rating: number;
-    /** Number of ratings the average is based on. */
-    reviews: number;
     /** Total consultations given. */
     consultations: number;
+    /** @deprecated Older saved data only; ignored. */
+    rating?: number;
+    /** @deprecated Older saved data only; ignored. */
+    reviews?: number;
   };
 };
 
@@ -137,7 +137,7 @@ export const consultantProfiles: ConsultantProfile[] = [
     ],
     worksWith: ["Schools and school leaders", "Mathematics teachers", "Parents and students", "Education offices and NGOs"],
     // PLACEHOLDER figures for the MVP: replace with the real numbers from the client before launch.
-    stats: { rating: 4.9, reviews: 120, consultations: 500 },
+    stats: { consultations: 500 },
   },
 ];
 

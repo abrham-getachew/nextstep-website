@@ -40,11 +40,14 @@ export function ContactForm({
   defaultService,
   defaultSubject,
   consultant,
+  managerName,
 }: {
   defaultService?: string;
   defaultSubject?: string;
   /** When set, the request is addressed to this consultant (profile pages). */
   consultant?: string;
+  /** Requests are always handled by the manager, who arranges the consultant. */
+  managerName?: string;
 }) {
   const [done, setDone] = useState<{ reference: string; message: string } | null>(null);
 
@@ -126,11 +129,13 @@ export function ContactForm({
   return (
     <form onSubmit={onSubmit} noValidate className="relative rounded-3xl border border-line bg-card p-6 sm:p-10">
       <h2 className="font-display text-2xl font-semibold">
-        {consultant ? `Request a consultation with ${consultant.split(" ")[0]}` : "Request a consultation"}
+        Request a consultation
       </h2>
       {consultant && (
-        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-gold-50 px-3 py-1 text-sm font-medium text-gold-700 dark:bg-gold-400/10 dark:text-gold-300">
-          Your request goes directly to {consultant}
+        <p className="mt-3 inline-flex items-center gap-2 rounded-2xl bg-gold-50 px-3 py-1.5 text-sm font-medium text-gold-700 dark:bg-gold-400/10 dark:text-gold-300">
+          {managerName === consultant
+            ? `Your request goes to ${consultant}, our Managing Director.`
+            : `Your request goes to ${managerName ? `our Managing Director, ${managerName},` : "our Managing Director,"} who arranges your session with ${consultant}.`}
         </p>
       )}
       <input type="hidden" {...register("consultant")} />

@@ -1,6 +1,10 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { publicName, reviewSchema, type Review } from "@/lib/reviews";
+import { getClients, getReviews, saveReviews } from "@/lib/server/reviews";
 import { getPosition } from "@/lib/data";
 import { getContent } from "@/lib/server/content";
 import { addSubmission, listSubmissions, putMedia, StorageNotConfigured, type SubmissionKind } from "@/lib/server/store";
@@ -78,7 +82,8 @@ export async function submitContact(fd: FormData): Promise<ActionResult> {
     return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
   }
 
-  if (parsed.data.consultant && !(await getContent()).profiles.some((p) => p.name === parsed.data.consultant)) {
+  const content = await getContent();
+  if (parsed.data.consultant && !content.profiles.some((p) => p.name === parsed.data.consultant)) {
     return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: { consultant: "Unknown consultant" } };
   }
 
@@ -89,9 +94,10 @@ export async function submitContact(fd: FormData): Promise<ActionResult> {
   return {
     ok: true,
     reference: ref,
-    message: parsed.data.consultant
-      ? `Thank you, ${parsed.data.fullName.split(" ")[0]}! ${parsed.data.consultant} will contact you within 2 working days.`
-      : `Thank you, ${parsed.data.fullName.split(" ")[0]}! A consultant will contact you within 2 working days.`,
+    message:
+      parsed.data.consultant && parsed.data.consultant !== content.manager.name
+        ? `Thank you, ${parsed.data.fullName.split(" ")[0]}! Our Managing Director will contact you within 2 working days to arrange your session with ${parsed.data.consultant}.`
+        : `Thank you, ${parsed.data.fullName.split(" ")[0]}! Our Managing Director will contact you within 2 working days.`,
   };
 }
 
@@ -172,4 +178,44 @@ export async function subscribeNewsletter(fd: FormData): Promise<ActionResult> {
   }
   if (!(await save("subscriber", { email }))) return saveFailed();
   return { ok: true, reference: reference("NL"), message: "You're subscribed. Welcome aboard!" };
+}
+
+export async function submitReview(fd: FormData): Promise<{ ok: boolean; message: string; fieldErrors?: Record<string, string> }> {
+  if (await rateLimited("review", 8)) return { ok: false, message: "Too many attempts. Please try again in a few minutes." };
+  const parsed = reviewSchema.safeParse({ code: str(fd, "code"), rating: str(fd, "rating"), comment: str(fd, "comment") });
+  if (!parsed.success) return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
+  const slug = str(fd, "consultantSlug");
+  const { profiles } = await getContent();
+  const consultant = profiles.find((p) => p.slug === slug);
+  if (!consultant) return { ok: false, message: "This consultant no longer exists." };
+
+  // Same answer for an unknown code and a code for someone else: don't reveal which codes exist.
+  const client = (await getClients()).find((c) => c.code === parsed.data.code);
+  if (!client || client.consultantSlug !== slug) {
+    return { ok: false, message: "Please fix the highlighted fields.", fieldErrors: { code: `This code isn't valid for ${consultant.name}. Check it, or ask us for your code.` } };
+  }
+
+  try {
+    const reviews = await getReviews();
+    const previous = reviews.find((r) => r.code === client.code);
+    const now = new Date().toISOString();
+    const review: Review = {
+      id: previous?.id ?? randomUUID(),
+      code: client.code,
+      consultantSlug: slug,
+      name: publicName(client.name),
+      rating: parsed.data.rating,
+      comment: parsed.data.comment,
+      createdAt: previous?.createdAt ?? now,
+      updatedAt: previous ? now : undefined,
+      hidden: previous?.hidden,
+    };
+    await saveReviews(previous ? reviews.map((r) => (r.id === previous.id ? review : r)) : [review, ...reviews]);
+  } catch (e) {
+    if (e instanceof StorageNotConfigured) return { ok: false, message: "Reviews can't be saved right now. Please try again later." };
+    console.error("[review] could not save", e);
+    return { ok: false, message: "We couldn't save your review. Please try again in a minute." };
+  }
+  revalidatePath(`/consultants/${slug}`);
+  return { ok: true, message: `Thank you! Your review of ${consultant.name} is now on this page.` };
 }

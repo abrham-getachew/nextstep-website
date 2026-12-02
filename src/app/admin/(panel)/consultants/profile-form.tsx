@@ -5,7 +5,7 @@ import { ImageUp, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, describedBy, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { PHOTO_MAX_BYTES } from "@/lib/admin-validations";
-import { MD_SLUG, type Profile } from "@/lib/content";
+import { managementRoles, type Profile } from "@/lib/content";
 import { subjectCategories, subjects } from "@/lib/data";
 import { saveProfileAction, type FormState } from "../../actions";
 import { FormStatus } from "../form-status";
@@ -20,7 +20,19 @@ function Card({ title, description, children }: { title: string; description?: s
   );
 }
 
-export function ProfileForm({ profile, taken, defaultSubject }: { profile?: Profile; taken: { slug: string; name: string }[]; defaultSubject?: string }) {
+export function ProfileForm({
+  profile,
+  taken,
+  defaultRole,
+  reviewCount = 0,
+}: {
+  profile?: Profile;
+  /** Roles held by other people: role slug and the person's name. */
+  taken: { slug: string; name: string }[];
+  defaultRole?: string;
+  /** Reviews this person already has: consultations can't be fewer. */
+  reviewCount?: number;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProfileAction, null);
   const formRef = useRef<HTMLFormElement>(null);
   const e = { ...(state?.fieldErrors ?? {}) };
@@ -118,21 +130,29 @@ export function ProfileForm({ profile, taken, defaultSubject }: { profile?: Prof
           <Field id="name" label="Full name" required error={e.name}>
             <Input id="name" name="name" defaultValue={profile?.name} required maxLength={80} invalid={!!e.name} aria-describedby={describedBy("name", e.name)} className="h-11" />
           </Field>
-          <Field id="positionSlug" label="Subject" required error={e.positionSlug} hint="One consultant per subject">
+          <Field id="positionSlug" label="Main role" required error={e.positionSlug} hint="A subject consultant or a management role. One person per role.">
             <Select
               id="positionSlug"
               name="positionSlug"
-              defaultValue={profile?.positionSlug ?? defaultSubject ?? ""}
+              defaultValue={profile?.positionSlug ?? defaultRole ?? ""}
               required
               invalid={!!e.positionSlug}
-              aria-describedby={describedBy("positionSlug", e.positionSlug, "One consultant per subject")}
+              aria-describedby={describedBy("positionSlug", e.positionSlug, "A subject consultant or a management role. One person per role.")}
               className="h-11"
             >
               <option value="" disabled>
-                Choose a subject…
+                Choose a role…
               </option>
+              <optgroup label="Management">
+                {managementRoles.map((r) => (
+                  <option key={r.slug} value={r.slug} disabled={takenBy.has(r.slug)}>
+                    {r.title}
+                    {takenBy.has(r.slug) ? ` (${takenBy.get(r.slug)})` : ""}
+                  </option>
+                ))}
+              </optgroup>
               {subjectCategories.map((cat) => (
-                <optgroup key={cat} label={cat}>
+                <optgroup key={cat} label={`Subject consultant: ${cat}`}>
                   {subjects
                     .filter((s) => s.category === cat)
                     .map((s) => (
@@ -145,14 +165,24 @@ export function ProfileForm({ profile, taken, defaultSubject }: { profile?: Prof
               ))}
             </Select>
           </Field>
-          <div className="pb-4">
-            <Checkbox
-              id="isManager"
-              name="isManager"
-              defaultChecked={profile?.alsoHolds?.includes(MD_SLUG)}
-              label="Also the Managing Director (shown in the Management section; only one person can be)"
-            />
-          </div>
+          <Field id="extraRole" label="Also holds a management role" error={e.extraRole} hint="e.g. a subject consultant who is also the Managing Director">
+            <Select
+              id="extraRole"
+              name="extraRole"
+              defaultValue={profile?.alsoHolds?.[0] ?? ""}
+              invalid={!!e.extraRole}
+              aria-describedby={describedBy("extraRole", e.extraRole, "e.g. a subject consultant who is also the Managing Director")}
+              className="h-11"
+            >
+              <option value="">None</option>
+              {managementRoles.map((r) => (
+                <option key={r.slug} value={r.slug} disabled={takenBy.has(r.slug)}>
+                  {r.title}
+                  {takenBy.has(r.slug) ? ` (${takenBy.get(r.slug)})` : ""}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <Field id="bio" label="About" required error={e.bio} hint="Leave an empty line between paragraphs">
             <Textarea id="bio" name="bio" defaultValue={profile?.bio.join("\n\n")} required maxLength={3000} invalid={!!e.bio} aria-describedby={describedBy("bio", e.bio, "Leave an empty line between paragraphs")} />
           </Field>
@@ -172,27 +202,30 @@ export function ProfileForm({ profile, taken, defaultSubject }: { profile?: Prof
         </Card>
       </div>
 
-      <Card title="Profile stats" description="Shown on the profile page. Use real figures only.">
-        <Checkbox id="showStats" name="showStats" checked={showStats} onChange={(ev) => setShowStats(ev.target.checked)} label="Show rating and number of consultations" />
+      <Card
+        title="Profile stats"
+        description="The star rating is worked out from real client reviews (see Clients & reviews). Only the number of consultations is entered here."
+      >
+        <Checkbox id="showStats" name="showStats" checked={showStats} onChange={(ev) => setShowStats(ev.target.checked)} label="Show the number of consultations given" />
         {showStats && (
           <div className="mt-4 grid gap-x-5 sm:grid-cols-3">
-            <Field id="rating" label="Rating (out of 5)" required error={e.rating}>
-              <Input id="rating" name="rating" type="number" inputMode="decimal" min={0} max={5} step={0.1} defaultValue={profile?.stats?.rating} invalid={!!e.rating} aria-describedby={describedBy("rating", e.rating)} className="h-11" />
-            </Field>
-            <Field id="reviews" label="Number of reviews" required error={e.reviews}>
-              <Input id="reviews" name="reviews" type="number" inputMode="numeric" min={0} step={1} defaultValue={profile?.stats?.reviews} invalid={!!e.reviews} aria-describedby={describedBy("reviews", e.reviews)} className="h-11" />
-            </Field>
-            <Field id="consultations" label="Consultations given" required error={e.consultations}>
+            <Field
+              id="consultations"
+              label="Consultations given"
+              required
+              error={e.consultations}
+              hint={reviewCount ? `At least ${reviewCount} (the number of reviews)` : "Real figure only"}
+            >
               <Input
                 id="consultations"
                 name="consultations"
                 type="number"
                 inputMode="numeric"
-                min={0}
+                min={reviewCount}
                 step={1}
                 defaultValue={profile?.stats?.consultations}
                 invalid={!!e.consultations}
-                aria-describedby={describedBy("consultations", e.consultations)}
+                aria-describedby={describedBy("consultations", e.consultations, "hint")}
                 className="h-11"
               />
             </Field>
@@ -202,7 +235,7 @@ export function ProfileForm({ profile, taken, defaultSubject }: { profile?: Prof
 
       <div className="sticky bottom-4 flex justify-end">
         <Button type="submit" variant="gold" size="lg" disabled={pending} className="shadow-lg shadow-navy-950/10">
-          <Save className="size-4" /> {pending ? "Saving…" : profile ? "Save changes" : "Add consultant"}
+          <Save className="size-4" /> {pending ? "Saving…" : profile ? "Save changes" : "Add person"}
         </Button>
       </div>
     </form>

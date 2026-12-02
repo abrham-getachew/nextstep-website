@@ -8,7 +8,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { PageHero } from "@/components/ui/section";
 import { subjects } from "@/lib/data";
-import { MD_SLUG, managerOf, type ManagerInfo, type Profile } from "@/lib/content";
+import { MD_SLUG, managementTeam, managerOf, type ManagerInfo, type Profile } from "@/lib/content";
 import { getContent } from "@/lib/server/content";
 
 export const metadata: Metadata = {
@@ -91,8 +91,9 @@ function PersonCard({
 export default async function ConsultantsPage() {
   const content = await getContent();
   const manager = managerOf(content);
-  const consultantProfiles = content.profiles;
-  const managers = consultantProfiles.filter((p) => p.positionSlug === MD_SLUG || p.alsoHolds?.includes(MD_SLUG));
+  const team = managementTeam(content.profiles);
+  const md = team.find((t) => t.role.slug === MD_SLUG);
+  const others = team.filter((t) => t.role.slug !== MD_SLUG);
 
   return (
     <>
@@ -122,9 +123,7 @@ export default async function ConsultantsPage() {
         <div className="container-page">
           <h2 className="font-display text-3xl font-semibold sm:text-4xl">Management</h2>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {managers.map((p, i) => (
-              <PersonCard key={p.slug} person={p} role={manager.title} showContact manager={manager} showPhoto={false} index={i} />
-            ))}
+            {md && <PersonCard person={md.profile} role={manager.title} showContact manager={manager} showPhoto={false} index={0} />}
             <Reveal delay={0.06} className="flex flex-col justify-center rounded-3xl border border-line bg-card p-7 sm:p-9 lg:col-span-2">
               <h3 className="font-display text-2xl font-semibold">How to reach a specialist</h3>
               <ManagerContact manager={manager} className="mt-4" />
@@ -134,6 +133,9 @@ export default async function ConsultantsPage() {
                 </ButtonLink>
               </div>
             </Reveal>
+            {others.map(({ profile, role }, i) => (
+              <PersonCard key={`${role.slug}-${profile.slug}`} person={profile} role={role.title} index={i + 1} />
+            ))}
           </div>
         </div>
       </section>

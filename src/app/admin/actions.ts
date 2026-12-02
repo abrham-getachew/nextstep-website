@@ -3,9 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { loginSchema, PHOTO_MAX_BYTES, profileSchema, settingsSchema, sniffImage } from "@/lib/admin-validations";
-import { subjects } from "@/lib/data";
-import { MD_SLUG, toTel, type Profile, type SiteContent } from "@/lib/content";
+import { randomUUID } from "node:crypto";
+import { clientSchema, jobSchema, loginSchema, PHOTO_MAX_BYTES, profileSchema, settingsSchema, sniffImage } from "@/lib/admin-validations";
+import { getPosition, subjects } from "@/lib/data";
+import { MD_SLUG, rolesOf, toTel, type Job, type Profile, type SiteContent } from "@/lib/content";
+import { getClients, getReviews, newClientCode, saveClients, saveReviews } from "@/lib/server/reviews";
 import { slugify } from "@/lib/utils";
 import { authConfigured, checkCredentials, createSessionToken, requireAdmin, SESSION_COOKIE } from "@/lib/server/auth";
 import { CONTENT_KEY, getContent } from "@/lib/server/content";
@@ -100,13 +102,11 @@ export async function saveProfileAction(_: FormState, fd: FormData): Promise<For
     originalSlug: str(fd, "originalSlug"),
     name: str(fd, "name"),
     positionSlug: str(fd, "positionSlug"),
-    isManager: str(fd, "isManager") === "on",
+    extraRole: str(fd, "extraRole"),
     bio: str(fd, "bio"),
     helpsWith: str(fd, "helpsWith"),
     worksWith: str(fd, "worksWith"),
     showStats: str(fd, "showStats") === "on",
-    rating: str(fd, "rating"),
-    reviews: str(fd, "reviews"),
     consultations: str(fd, "consultations"),
     removePhoto: str(fd, "removePhoto") === "on",
   });
@@ -115,11 +115,25 @@ export async function saveProfileAction(_: FormState, fd: FormData): Promise<For
 
   const current = await getContent();
   const existing = current.profiles.find((p) => p.slug === d.originalSlug);
-  if (d.originalSlug && !existing) return { message: "This consultant no longer exists." };
+  if (d.originalSlug && !existing) return { message: "This person no longer exists." };
 
-  // One consultant per subject.
-  const clash = current.profiles.find((p) => p.positionSlug === d.positionSlug && p.slug !== d.originalSlug);
-  if (clash) return { message: "Please fix the highlighted fields.", fieldErrors: { positionSlug: `${clash.name} already covers this subject` } };
+  // One person per role: one consultant per subject, one person per management role.
+  const others = current.profiles.filter((p) => p.slug !== d.originalSlug);
+  const holder = (role: string) => others.find((p) => rolesOf(p).includes(role));
+  const mainClash = holder(d.positionSlug);
+  if (mainClash) return { message: "Please fix the highlighted fields.", fieldErrors: { positionSlug: `${mainClash.name} already holds this role` } };
+  const extraClash = d.extraRole ? holder(d.extraRole) : undefined;
+  if (extraClash) return { message: "Please fix the highlighted fields.", fieldErrors: { extraRole: `${extraClash.name} already holds this role` } };
+
+  // Consultations can't be fewer than the reviews clients have left.
+  if (d.showStats && existing) {
+    const reviewCount = (await getReviews()).filter((r) => r.consultantSlug === existing.slug).length;
+    if (Number(d.consultations) < reviewCount)
+      return {
+        message: "Please fix the highlighted fields.",
+        fieldErrors: { consultations: `Must be at least ${reviewCount}: clients have left ${reviewCount} review${reviewCount === 1 ? "" : "s"}` },
+      };
+  }
 
   // The slug (web address) is set once so links keep working after a name change.
   let slug = existing?.slug ?? slugify(d.name);
@@ -143,32 +157,32 @@ export async function saveProfileAction(_: FormState, fd: FormData): Promise<For
     }
   }
 
-  const subject = subjects.find((s) => s.slug === d.positionSlug)!;
+  const subject = subjects.find((s) => s.slug === d.positionSlug);
   const profile: Profile = {
     slug,
     name: d.name,
     positionSlug: d.positionSlug,
-    alsoHolds: d.isManager ? [MD_SLUG] : [],
-    subject: subject.name,
+    alsoHolds: d.extraRole ? [d.extraRole] : [],
+    subject: subject?.name,
     bio: d.bio,
     helpsWith: d.helpsWith,
     worksWith: d.worksWith,
-    stats: d.showStats ? { rating: Number(d.rating), reviews: Number(d.reviews), consultations: Number(d.consultations) } : undefined,
+    stats: d.showStats ? { consultations: Number(d.consultations) } : undefined,
     photo,
   };
 
   const profiles = existing ? current.profiles.map((p) => (p.slug === existing.slug ? profile : p)) : [...current.profiles, profile];
-  // Only one person can be the Managing Director.
-  const fixed = d.isManager ? profiles.map((p) => (p.slug === slug ? p : { ...p, alsoHolds: (p.alsoHolds ?? []).filter((s) => s !== MD_SLUG) })) : profiles;
+  // The Managing Director's name is also the contact name shown across the site.
+  const manager = rolesOf(profile).includes(MD_SLUG) ? { ...current.manager, name: profile.name } : current.manager;
 
-  const err = await saveContent({ ...current, profiles: fixed });
+  const err = await saveContent({ ...current, manager, profiles });
   if (err) return err;
 
   // Clean up a replaced or removed uploaded photo.
   if (existing?.photo?.startsWith("/api/media/") && existing.photo !== photo) await deleteMedia(existing.photo.split("/").pop()!);
 
-  if (!existing) redirect(`/admin/consultants/${slug}?created=1`);
-  return { ok: true, message: "Consultant saved. The website is updated." };
+  if (!existing) redirect(`/admin/consultants?created=${encodeURIComponent(profile.name)}`);
+  return { ok: true, message: "Saved. The website is updated." };
 }
 
 export async function deleteProfileAction(fd: FormData) {
@@ -179,7 +193,13 @@ export async function deleteProfileAction(fd: FormData) {
   if (!target) redirect("/admin/consultants");
   const err = await saveContent({ ...current, profiles: current.profiles.filter((p) => p.slug !== slug) });
   if (!err && target.photo?.startsWith("/api/media/")) await deleteMedia(target.photo.split("/").pop()!);
-  redirect("/admin/consultants?deleted=1");
+  if (!err) {
+    // Their review codes and reviews belong to them only.
+    const [clients, reviews] = await Promise.all([getClients(), getReviews()]);
+    if (clients.some((c) => c.consultantSlug === slug)) await saveClients(clients.filter((c) => c.consultantSlug !== slug));
+    if (reviews.some((r) => r.consultantSlug === slug)) await saveReviews(reviews.filter((r) => r.consultantSlug !== slug));
+  }
+  redirect(`/admin/consultants?deleted=${encodeURIComponent(target.name)}`);
 }
 
 /* --- submissions --- */
@@ -197,4 +217,94 @@ export async function deleteSubmissionAction(fd: FormData) {
   await requireAdmin();
   await deleteSubmission(str(fd, "id"));
   revalidatePath("/admin", "layout");
+}
+
+/* --- job vacancies --- */
+export async function saveJobAction(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const parsed = jobSchema.safeParse({
+    id: str(fd, "id"),
+    positionSlug: str(fd, "positionSlug"),
+    title: str(fd, "title"),
+    openings: str(fd, "openings"),
+    employmentType: str(fd, "employmentType"),
+    location: str(fd, "location"),
+    deadline: str(fd, "deadline"),
+    summary: str(fd, "summary"),
+    open: str(fd, "open") === "on",
+  });
+  if (!parsed.success) return { message: "Please fix the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
+  const d = parsed.data;
+  const current = await getContent();
+  const existing = d.id ? current.jobs.find((j) => j.id === d.id) : undefined;
+  if (d.id && !existing) return { message: "This vacancy no longer exists." };
+
+  const job: Job = {
+    id: existing?.id ?? randomUUID().slice(0, 8),
+    positionSlug: d.positionSlug,
+    title: d.title === getPosition(d.positionSlug)?.title ? "" : d.title,
+    openings: d.openings,
+    employmentType: d.employmentType,
+    location: d.location,
+    deadline: d.deadline,
+    summary: d.summary,
+    open: d.open,
+    postedAt: existing?.postedAt ?? new Date().toISOString(),
+  };
+  const jobs = existing ? current.jobs.map((j) => (j.id === existing.id ? job : j)) : [job, ...current.jobs];
+  const err = await saveContent({ ...current, jobs });
+  if (err) return err;
+  if (!existing) redirect(`/admin/jobs?created=${encodeURIComponent(job.title || getPosition(job.positionSlug)!.title)}`);
+  return { ok: true, message: "Vacancy saved. The Careers page is updated." };
+}
+
+export async function deleteJobAction(fd: FormData) {
+  await requireAdmin();
+  const id = str(fd, "id");
+  const current = await getContent();
+  if (current.jobs.some((j) => j.id === id)) await saveContent({ ...current, jobs: current.jobs.filter((j) => j.id !== id) });
+  redirect("/admin/jobs?deleted=1");
+}
+
+/* --- clients, review codes and reviews --- */
+export type ClientFormState = (NonNullable<FormState> & { code?: string }) | null;
+
+export async function addClientAction(_: ClientFormState, fd: FormData): Promise<ClientFormState> {
+  await requireAdmin();
+  const parsed = clientSchema.safeParse({ name: str(fd, "name"), consultantSlug: str(fd, "consultantSlug") });
+  if (!parsed.success) return { message: "Please fix the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
+  const { profiles } = await getContent();
+  const consultant = profiles.find((p) => p.slug === parsed.data.consultantSlug);
+  if (!consultant) return { message: "Please fix the highlighted fields.", fieldErrors: { consultantSlug: "Choose a consultant" } };
+  try {
+    const clients = await getClients();
+    const code = newClientCode(new Set(clients.map((c) => c.code)));
+    await saveClients([{ code, name: parsed.data.name, consultantSlug: consultant.slug, createdAt: new Date().toISOString() }, ...clients]);
+    revalidatePath("/admin/reviews");
+    return { ok: true, code, message: `Review code ${code} created for ${parsed.data.name}. Give it to them so they can rate ${consultant.name}.` };
+  } catch (e) {
+    return { message: e instanceof StorageNotConfigured ? e.message : "Could not save. Please try again." };
+  }
+}
+
+export async function deleteClientAction(fd: FormData) {
+  await requireAdmin();
+  const code = str(fd, "code");
+  await saveClients((await getClients()).filter((c) => c.code !== code));
+  revalidatePath("/admin/reviews");
+}
+
+export async function setReviewHiddenAction(fd: FormData) {
+  await requireAdmin();
+  const id = str(fd, "id");
+  const hidden = str(fd, "hidden") === "1";
+  await saveReviews((await getReviews()).map((r) => (r.id === id ? { ...r, hidden } : r)));
+  revalidatePath("/", "layout");
+}
+
+export async function deleteReviewAction(fd: FormData) {
+  await requireAdmin();
+  const id = str(fd, "id");
+  await saveReviews((await getReviews()).filter((r) => r.id !== id));
+  revalidatePath("/", "layout");
 }

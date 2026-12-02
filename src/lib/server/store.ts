@@ -222,6 +222,28 @@ export async function countSubmissions(): Promise<Record<SubmissionKind, { total
   return out;
 }
 
+/** Submissions per month for the last `months` months (oldest first), counted in Addis Ababa time. */
+export async function monthlyCounts(kind: SubmissionKind, months = 12): Promise<{ month: string; count: number }[]> {
+  const fmt = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" }).slice(0, 7);
+  const now = new Date();
+  const keys: string[] = [];
+  for (let i = months - 1; i >= 0; i--) keys.push(fmt(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 15))));
+  const counts = new Map(keys.map((k) => [k, 0]));
+  if (storageStatus().mode === "none") return keys.map((month) => ({ month, count: 0 }));
+  if (sql) {
+    await ensureSchema();
+    const rows = (await sql`SELECT to_char(created_at AT TIME ZONE 'Africa/Addis_Ababa', 'YYYY-MM') AS m, count(*)::int AS n
+      FROM submissions WHERE kind = ${kind} AND created_at > now() - interval '13 months' GROUP BY 1`) as { m: string; n: number }[];
+    for (const r of rows) if (counts.has(r.m)) counts.set(r.m, r.n);
+  } else {
+    for (const s of (await readFileDb()).submissions) {
+      const m = fmt(new Date(s.createdAt));
+      if (s.kind === kind && counts.has(m)) counts.set(m, counts.get(m)! + 1);
+    }
+  }
+  return keys.map((month) => ({ month, count: counts.get(month)! }));
+}
+
 export async function setSubmissionStatus(id: string, status: SubmissionStatus) {
   assertWritable();
   if (sql) {

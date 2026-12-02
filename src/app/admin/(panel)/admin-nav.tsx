@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ExternalLink, FileUser, Inbox, LayoutDashboard, LogOut, Mail, Menu, Settings, UsersRound, X, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, ExternalLink, FileUser, Inbox, LayoutDashboard, LogOut, Mail, Menu, Settings, Star, UsersRound, X, type LucideIcon } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { cn } from "@/lib/utils";
 import { logoutAction } from "../actions";
@@ -15,8 +15,10 @@ const items: Item[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/requests", label: "Consultation requests", icon: Inbox, badge: "requests" },
   { href: "/admin/applications", label: "Job applications", icon: FileUser, badge: "applications" },
+  { href: "/admin/jobs", label: "Job vacancies", icon: BriefcaseBusiness },
+  { href: "/admin/consultants", label: "Consultants & management", icon: UsersRound },
+  { href: "/admin/reviews", label: "Clients & reviews", icon: Star },
   { href: "/admin/subscribers", label: "Subscribers", icon: Mail },
-  { href: "/admin/consultants", label: "Consultants", icon: UsersRound },
   { href: "/admin/settings", label: "Contact & settings", icon: Settings },
 ];
 

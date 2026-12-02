@@ -54,3 +54,6 @@ export function formatDate(iso: string) {
 export function EmptyState({ children }: { children: ReactNode }) {
   return <div className="rounded-3xl border border-dashed border-line bg-card p-12 text-center text-muted">{children}</div>;
 }
+
+export const smallButton = "inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold hover:border-gold-400 active:scale-[0.97]";
+export const dangerButton = "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-500/10 dark:text-red-300";

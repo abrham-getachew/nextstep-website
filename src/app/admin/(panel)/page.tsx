@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, FileUser, Inbox, Mail, Settings, UsersRound, type LucideIcon } from "lucide-react";
 import { getContent } from "@/lib/server/content";
-import { countSubmissions, diagnose, listSubmissions } from "@/lib/server/store";
+import { countSubmissions, diagnose, listSubmissions, monthlyCounts } from "@/lib/server/store";
+import { MonthlyChart } from "./monthly-chart";
 import { AdminHeader, EmptyState, formatDate, StatusBadge } from "./ui";
 
 export const metadata = { title: "Overview" };
@@ -23,7 +24,14 @@ function StatCard({ href, icon: Icon, label, value, note }: { href: string; icon
 }
 
 export default async function AdminOverview() {
-  const [counts, requests, content, health] = await Promise.all([countSubmissions(), listSubmissions("request"), getContent(), diagnose()]);
+  const [counts, requests, content, health, requestMonths, applicationMonths] = await Promise.all([
+    countSubmissions(),
+    listSubmissions("request"),
+    getContent(),
+    diagnose(),
+    monthlyCounts("request"),
+    monthlyCounts("application"),
+  ]);
   const latest = requests.slice(0, 5);
 
   return (
@@ -33,7 +41,12 @@ export default async function AdminOverview() {
         <StatCard href="/admin/requests" icon={Inbox} label="Consultation requests" value={counts.request.total} note={counts.request.new ? `${counts.request.new} new` : undefined} />
         <StatCard href="/admin/applications" icon={FileUser} label="Job applications" value={counts.application.total} note={counts.application.new ? `${counts.application.new} new` : undefined} />
         <StatCard href="/admin/subscribers" icon={Mail} label="Newsletter subscribers" value={counts.subscriber.total} />
-        <StatCard href="/admin/consultants" icon={UsersRound} label="Consultant profiles" value={content.profiles.length} />
+        <StatCard href="/admin/consultants" icon={UsersRound} label="Consultants & management" value={content.profiles.length} />
+      </div>
+
+      <div className="mt-10 grid gap-6 xl:grid-cols-2">
+        <MonthlyChart data={requestMonths} title="Consultation requests per month" noun="request" />
+        <MonthlyChart data={applicationMonths} title="Job applications per month" noun="application" />
       </div>
 
       <section className="mt-10">
