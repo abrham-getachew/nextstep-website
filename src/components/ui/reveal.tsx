@@ -28,7 +28,7 @@ export function Reveal({
   );
 }
 
-export function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
+export function Counter({ value, suffix = "", decimals = 0 }: { value: number; suffix?: string; decimals?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
   const reduce = useReducedMotion();
@@ -36,26 +36,26 @@ export function Counter({ value, suffix = "" }: { value: number; suffix?: string
   const spring = useSpring(mv, { stiffness: 50, damping: 20 });
 
   useEffect(() => {
-    if (!inView) return;
-    // These are facts: with reduced motion, show the final number immediately.
-    if (reduce) {
-      if (ref.current) ref.current.textContent = `${value}${suffix}`;
-      return;
+    const format = (v: number) =>
+      `${v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`;
+    const unsubscribe = spring.on("change", (v) => {
+      if (ref.current) ref.current.textContent = format(v);
+    });
+    if (inView) {
+      // These are facts: with reduced motion, show the final number immediately.
+      if (reduce) {
+        if (ref.current) ref.current.textContent = format(value);
+      } else {
+        mv.set(value);
+      }
     }
-    mv.set(value);
-  }, [inView, mv, value, reduce, suffix]);
-
-  useEffect(
-    () =>
-      spring.on("change", (v) => {
-        if (ref.current) ref.current.textContent = `${Math.round(v)}${suffix}`;
-      }),
-    [spring, suffix],
-  );
+    return unsubscribe;
+  }, [inView, mv, spring, value, reduce, suffix, decimals]);
 
   return (
     <span ref={ref} className="tabular-nums">
-      0{suffix}
+      {(0).toFixed(decimals)}
+      {suffix}
     </span>
   );
 }

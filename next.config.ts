@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "6mb",
     },
   },
+  async redirects() {
+    // Consultants and Our team were merged into one page.
+    return [{ source: "/consultants", destination: "/team", permanent: true }];
+  },
   async headers() {
     return [
       {

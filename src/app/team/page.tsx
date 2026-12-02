@@ -3,14 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Phone } from "lucide-react";
 import { ManagerContact } from "@/components/manager-contact";
+import { SubjectExplorer } from "@/components/subject-explorer";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { PageHero } from "@/components/ui/section";
-import { consultantPhotos, consultantProfiles, getPosition, managerContact, subjects, type ConsultantProfile } from "@/lib/data";
+import { consultantPhotos, consultantProfiles, managerContact, subjects, type ConsultantProfile } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Our team",
-  description: "The subject specialists and management of Nextstep Education Consultancy.",
+  description: "Subject specialists in 25 areas, from Mathematics to Early Childhood Education, and the management of Nextstep Education Consultancy.",
 };
 
 function initials(name: string) {
@@ -84,7 +85,6 @@ function PersonCard({
 const MD_SLUG = "managing-director-general-manager";
 
 export default function TeamPage() {
-  const specialists = consultantProfiles.filter((p) => p.subject);
   const managers = consultantProfiles.filter((p) => p.positionSlug === MD_SLUG || p.alsoHolds?.includes(MD_SLUG));
 
   return (
@@ -101,19 +101,12 @@ export default function TeamPage() {
 
       <section id="specialists" className="scroll-mt-24 py-16 sm:py-20">
         <div className="container-page">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="font-display text-3xl font-semibold sm:text-4xl">Subject specialists</h2>
-              <p className="mt-2 max-w-2xl text-muted">Experts in {subjects.length} subject areas. Requests are arranged through our Managing Director.</p>
-            </div>
-            <Link href="/consultants" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-gold-700 dark:text-gold-300">
-              Browse all subjects <ArrowRight className="size-4" />
-            </Link>
-          </div>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {specialists.map((p, i) => (
-              <PersonCard key={p.slug} person={p} role={getPosition(p.positionSlug)?.title ?? ""} index={i} />
-            ))}
+          <h2 className="font-display text-3xl font-semibold sm:text-4xl">Subject specialists</h2>
+          <p className="mt-2 max-w-2xl text-muted">
+            A specialist for each of {subjects.length} subject areas. Choose a subject to see what they focus on; requests are arranged through our Managing Director.
+          </p>
+          <div className="mt-10">
+            <SubjectExplorer />
           </div>
         </div>
       </section>

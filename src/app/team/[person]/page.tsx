@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowLeft, CircleCheck, Users } from "lucide-react";
+import { ArrowDown, ArrowLeft, CircleCheck, Star, Users } from "lucide-react";
 import { ManagerContact } from "@/components/manager-contact";
 import { ContactForm } from "@/components/forms/contact-form";
 import { ButtonLink } from "@/components/ui/button";
-import { Reveal } from "@/components/ui/reveal";
+import { Counter, Reveal } from "@/components/ui/reveal";
 import { Eyebrow } from "@/components/ui/section";
 import { consultantPhotos, consultantProfiles, departments, getPosition, getProfile } from "@/lib/data";
 
@@ -66,6 +66,36 @@ export default async function ProfilePage({ params }: Props) {
                   {[...(profile.alsoHolds ?? []).map((s) => getPosition(s)?.title), role.title].filter(Boolean).join(" · ")}
                 </p>
               </div>
+              {profile.stats && (
+                <dl className="grid max-w-md grid-cols-2 gap-3">
+                  <div className="rounded-2xl border border-line bg-card p-4 sm:p-5">
+                    <dt className="text-sm text-muted">Client rating</dt>
+                    <dd className="mt-1 flex items-baseline gap-1.5">
+                      <span className="font-display text-3xl font-semibold sm:text-4xl">
+                        <Counter value={profile.stats.rating} decimals={1} />
+                      </span>
+                      <span className="text-sm text-muted">/ 5</span>
+                    </dd>
+                    <dd className="mt-2 flex items-center gap-0.5" aria-label={`${profile.stats.rating} out of 5 stars`}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star
+                          key={n}
+                          className={`size-4 ${n <= Math.round(profile.stats!.rating) ? "fill-gold-400 text-gold-400" : "text-line"}`}
+                          aria-hidden
+                        />
+                      ))}
+                      <span className="ml-1.5 text-xs text-muted tabular-nums">{profile.stats.reviews} reviews</span>
+                    </dd>
+                  </div>
+                  <div className="rounded-2xl border border-line bg-card p-4 sm:p-5">
+                    <dt className="text-sm text-muted">Consultations given</dt>
+                    <dd className="mt-1 font-display text-3xl font-semibold sm:text-4xl">
+                      <Counter value={profile.stats.consultations} suffix="+" />
+                    </dd>
+                    <dd className="mt-2 text-xs text-muted">Schools, teachers, parents and students</dd>
+                  </div>
+                </dl>
+              )}
               <div className="grid max-w-2xl gap-3 text-lg leading-relaxed text-muted">
                 {profile.bio.map((para) => (
                   <p key={para}>{para}</p>

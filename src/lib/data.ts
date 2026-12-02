@@ -104,6 +104,15 @@ export type ConsultantProfile = {
   bio: string[];
   helpsWith: string[];
   worksWith: string[];
+  /** Shown on the profile page. */
+  stats?: {
+    /** Average client rating out of 5. */
+    rating: number;
+    /** Number of ratings the average is based on. */
+    reviews: number;
+    /** Total consultations given. */
+    consultations: number;
+  };
 };
 
 // Only facts the client has given: name, role and that he consults for anyone who wants support.
@@ -127,6 +136,8 @@ export const consultantProfiles: ConsultantProfile[] = [
       "Reviewing mathematics curricula, textbooks and teachers' guides",
     ],
     worksWith: ["Schools and school leaders", "Mathematics teachers", "Parents and students", "Education offices and NGOs"],
+    // PLACEHOLDER figures for the MVP: replace with the real numbers from the client before launch.
+    stats: { rating: 4.9, reviews: 120, consultations: 500 },
   },
 ];
 

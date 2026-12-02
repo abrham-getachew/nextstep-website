@@ -118,7 +118,7 @@ export function SubjectExplorer() {
                       <img
                         src={consultantPhotos[s.slug].src}
                         alt={consultantPhotos[s.slug].alt}
-                        className="size-12 rounded-xl object-cover object-top ring-2 ring-gold-400/60"
+                        className="size-24 rounded-2xl object-cover object-top ring-2 ring-gold-400/60"
                       />
                     ) : (
                       <span className="grid size-12 place-items-center rounded-xl bg-subtle text-navy-700 transition group-hover:bg-navy-900 group-hover:text-gold-300 dark:text-gold-300">
@@ -246,7 +246,7 @@ function SubjectModal({ subject, onClose }: { subject: Subject | null; onClose: 
             </button>
             {consultantPhotos[subject.slug] ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={consultantPhotos[subject.slug].src} alt={consultantPhotos[subject.slug].alt} className="size-20 rounded-2xl object-cover" />
+              <img src={consultantPhotos[subject.slug].src} alt={consultantPhotos[subject.slug].alt} className="size-24 rounded-2xl object-cover object-top" />
             ) : (
               <span className="grid size-14 place-items-center rounded-xl bg-navy-900 text-gold-300">
                 <subject.icon className="size-7" />
