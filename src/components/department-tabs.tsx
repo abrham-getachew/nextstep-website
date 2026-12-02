@@ -118,7 +118,7 @@ export function DepartmentTabs() {
                         return (
                           <Link
                             key={s.slug}
-                            href={`/careers/${s.slug}`}
+                            href="/consultants"
                             className="group flex items-center gap-4 rounded-xl border border-line bg-card p-4 transition-[border-color,box-shadow] duration-200 hover:border-gold-400 hover:shadow-md hover:shadow-navy-950/5"
                           >
                             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-subtle text-navy-700 group-hover:bg-gold-400 group-hover:text-navy-950 dark:text-gold-300">

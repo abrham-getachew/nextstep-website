@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Briefcase, Clock, GraduationCap, MapPin, UserCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { JdToc, PrintButton } from "@/components/jd-toc";
 import { ButtonLink } from "@/components/ui/button";
-import { consultantPhotos, departments, getPosition, officeContact, positions, profileForPosition } from "@/lib/data";
-import { DirectContact } from "@/components/direct-contact";
+import { departments, getPosition, positions } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -53,7 +51,6 @@ export default async function PositionPage({ params }: Props) {
   if (!p) notFound();
 
   const Icon = p.icon;
-  const holder = profileForPosition(p.slug);
   const related = positions.filter((r) => r.department === p.department && r.slug !== p.slug && (!p.category || r.category === p.category)).slice(0, 3);
 
   return (
@@ -65,13 +62,9 @@ export default async function PositionPage({ params }: Props) {
           </Link>
           <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex items-start gap-5">
-              {consultantPhotos[p.slug] ? (
-                <Image src={consultantPhotos[p.slug].src} alt={consultantPhotos[p.slug].alt} width={96} height={96} className="size-20 shrink-0 rounded-2xl object-cover sm:size-24" />
-              ) : (
-                <span className="hidden size-16 shrink-0 place-items-center rounded-lg bg-navy-900 sm:grid text-gold-300 dark:bg-gold-400 dark:text-navy-950">
+              <span className="hidden size-16 shrink-0 place-items-center rounded-lg bg-navy-900 text-gold-300 sm:grid dark:bg-gold-400 dark:text-navy-950">
                 <Icon className="size-8" />
               </span>
-              )}
               <div>
                 {p.isReferenceExample && (
                   <span className="mb-2 inline-block rounded-full bg-gold-400 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-navy-950 uppercase">
@@ -79,14 +72,6 @@ export default async function PositionPage({ params }: Props) {
                   </span>
                 )}
                 <h1 className="font-display text-3xl font-semibold text-balance sm:text-5xl">{p.title}</h1>
-                {profileForPosition(p.slug) && (
-                  <Link
-                    href={`/team/${profileForPosition(p.slug)!.slug}`}
-                    className="no-print mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-700 hover:underline dark:text-gold-300"
-                  >
-                    Held by {profileForPosition(p.slug)!.name}: view profile and request a consultation →
-                  </Link>
-                )}
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
                   <span className="flex items-center gap-1.5"><Briefcase className="size-4" />{departments[p.department].name}</span>
                   <span className="flex items-center gap-1.5"><MapPin className="size-4" />{p.dutyStation}</span>
@@ -173,12 +158,6 @@ export default async function PositionPage({ params }: Props) {
           <aside className="no-print flex flex-col gap-6 lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pb-1">
             <div className="hidden lg:block">
               <JdToc />
-            </div>
-            <div className="rounded-xl border border-line bg-card p-5">
-              <p className="mb-3 text-xs font-bold tracking-widest text-muted uppercase">
-                {holder ? `Contact ${holder.name}` : "Contact this team"}
-              </p>
-              <DirectContact contact={holder?.contact ?? officeContact} name={holder?.name} subject={holder?.subject} layout="grid" />
             </div>
             {related.length > 0 && (
               <div className="rounded-xl border border-line bg-card p-5">

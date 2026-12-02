@@ -4,10 +4,10 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { consultantPhotos, officeContact, profileForPosition, subjectCategories, subjects, type Subject, type SubjectCategory } from "@/lib/data";
+import { consultantPhotos, profileForPosition, subjectCategories, subjects, type Subject, type SubjectCategory } from "@/lib/data";
 import { EASE_DRAWER, EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { DirectContact } from "./direct-contact";
+import { ManagerContact } from "./manager-contact";
 import { buttonClasses } from "./ui/button";
 
 export function SubjectExplorer() {
@@ -266,37 +266,15 @@ function SubjectModal({ subject, onClose }: { subject: Subject | null; onClose: 
                 </li>
               ))}
             </ul>
-            <div className="mt-6 rounded-2xl border border-line bg-subtle p-4">
-              <p className="mb-3 text-sm font-semibold">
-                {profileForPosition(subject.slug)
-                  ? `Message or call ${profileForPosition(subject.slug)!.name.split(" ")[0]} directly`
-                  : `Reach the ${subject.name} specialist through our office`}
-              </p>
-              <DirectContact
-                contact={profileForPosition(subject.slug)?.contact ?? officeContact}
-                name={profileForPosition(subject.slug)?.name}
-                subject={subject.name}
-              />
-            </div>
+            <ManagerContact className="mt-6 rounded-2xl border border-line bg-subtle p-4" />
             <div className="mt-6 flex flex-wrap gap-3">
-              {profileForPosition(subject.slug) ? (
-                <>
-                  <Link href={`/team/${profileForPosition(subject.slug)!.slug}#request`} className={buttonClasses({ variant: "gold" })}>
-                    Request {profileForPosition(subject.slug)!.name.split(" ")[0]} <ArrowRight className="size-4" />
-                  </Link>
-                  <Link href={`/team/${profileForPosition(subject.slug)!.slug}`} className={buttonClasses({ variant: "outline" })}>
-                    View profile
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link href={`/contact?service=subject-consultancy&subject=${encodeURIComponent(subject.name)}`} className={buttonClasses({ variant: "gold" })}>
-                    Request this expert <ArrowRight className="size-4" />
-                  </Link>
-                  <Link href={`/careers/${subject.slug}`} className={buttonClasses({ variant: "outline" })}>
-                    View job description
-                  </Link>
-                </>
+              <Link href={`/contact?service=subject-consultancy&subject=${encodeURIComponent(subject.name)}`} className={buttonClasses({ variant: "gold" })}>
+                Request a consultation <ArrowRight className="size-4" />
+              </Link>
+              {profileForPosition(subject.slug) && (
+                <Link href={`/team/${profileForPosition(subject.slug)!.slug}`} className={buttonClasses({ variant: "outline" })}>
+                  View profile
+                </Link>
               )}
             </div>
           </motion.div>

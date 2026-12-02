@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowLeft, CircleCheck, FileText, Users } from "lucide-react";
-import { DirectContact } from "@/components/direct-contact";
+import { ArrowDown, ArrowLeft, CircleCheck, Users } from "lucide-react";
+import { ManagerContact } from "@/components/manager-contact";
 import { ContactForm } from "@/components/forms/contact-form";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
@@ -76,10 +76,6 @@ export default async function ProfilePage({ params }: Props) {
                   Request a consultation <ArrowDown className="size-4" />
                 </ButtonLink>
               </div>
-              <div className="rounded-2xl border border-line bg-card p-5">
-                <p className="mb-3 text-sm font-semibold">Message or call {first} directly</p>
-                <DirectContact contact={profile.contact} name={profile.name} subject={profile.subject} />
-              </div>
             </Reveal>
           </div>
         </div>
@@ -113,10 +109,7 @@ export default async function ProfilePage({ params }: Props) {
             </Reveal>
             <Reveal delay={0.1} className="rounded-3xl bg-navy-900 p-7 text-white sm:p-9">
               <h2 className="font-display text-xl font-semibold">Prefer to talk first?</h2>
-              <DirectContact contact={profile.contact} name={profile.name} subject={profile.subject} tone="dark" className="mt-4" />
-              <Link href={`/careers/${role.slug}`} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-300 hover:text-gold-200">
-                <FileText className="size-4" /> Role description
-              </Link>
+              <ManagerContact tone="dark" className="mt-4" />
             </Reveal>
           </div>
         </div>

@@ -59,7 +59,7 @@ export const company = {
 
 /**
  * Manager shown with full contact details (client request).
- * Rendered only once `name` is filled in.
+ * Every request goes through the manager: specialists are never contacted directly.
  */
 export const managerContact = {
   name: "Tilahun Belayneh",
@@ -104,25 +104,6 @@ export type ConsultantProfile = {
   bio: string[];
   helpsWith: string[];
   worksWith: string[];
-  /** Direct contact for this person. */
-  contact: PersonContact;
-};
-
-export type PersonContact = {
-  phones: { display: string; tel: string }[];
-  email: string;
-  /** International number without "+" for wa.me links, e.g. 251911722443. */
-  whatsapp?: string;
-  /** Telegram link, e.g. https://t.me/username or https://t.me/+2519... */
-  telegram?: string;
-};
-
-/** The office line, used for specialists who don't have their own details yet. */
-export const officeContact: PersonContact = {
-  phones: company.phones,
-  email: company.email,
-  whatsapp: "251911722443",
-  telegram: "https://t.me/+251911722443",
 };
 
 // Only facts the client has given: name, role and that he consults for anyone who wants support.
@@ -146,8 +127,6 @@ export const consultantProfiles: ConsultantProfile[] = [
       "Reviewing mathematics curricula, textbooks and teachers' guides",
     ],
     worksWith: ["Schools and school leaders", "Mathematics teachers", "Parents and students", "Education offices and NGOs"],
-    // The client gave 0911 72 24 43 / 0709 72 24 43 and tbbkal@gmail.com as his contact.
-    contact: officeContact,
   },
 ];
 
