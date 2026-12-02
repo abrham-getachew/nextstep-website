@@ -4,6 +4,7 @@ import { company, services } from "@/lib/data";
 import { NewsletterForm } from "./forms/newsletter-form";
 import { LogoMark } from "./logo";
 import { navLinks } from "@/lib/nav";
+import { SocialLinks } from "./social-links";
 
 export function SiteFooter() {
   return (
@@ -63,24 +64,32 @@ export function SiteFooter() {
             <h3 className="text-sm font-semibold tracking-wider text-gold-300 uppercase">Contact</h3>
             <ul className="mt-4 grid gap-3 text-sm text-white/70">
               <li className="flex gap-3">
-                <MapPin className="size-4 shrink-0 text-gold-400" /> {company.address}
+                <MapPin className="mt-0.5 size-4 shrink-0 text-gold-400" />
+                <a href={company.mapUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                  {company.address} <span className="text-white/50">({company.addressLocal})</span>
+                </a>
               </li>
               <li className="flex gap-3">
-                <Mail className="size-4 shrink-0 text-gold-400" />
-                <a href={`mailto:${company.email}`} className="hover:text-white">
+                <Mail className="mt-0.5 size-4 shrink-0 text-gold-400" />
+                <a href={`mailto:${company.email}`} className="break-all hover:text-white">
                   {company.email}
                 </a>
               </li>
               <li className="flex gap-3">
-                <Phone className="size-4 shrink-0 text-gold-400" />
-                <a href={`tel:${company.phone.replace(/\s/g, "")}`} className="hover:text-white">
-                  {company.phone}
-                </a>
+                <Phone className="mt-0.5 size-4 shrink-0 text-gold-400" />
+                <span className="flex flex-col gap-1">
+                  {company.phones.map((p) => (
+                    <a key={p.tel} href={`tel:${p.tel}`} className="tabular-nums hover:text-white">
+                      {p.display}
+                    </a>
+                  ))}
+                </span>
               </li>
               <li className="flex gap-3">
-                <Clock className="size-4 shrink-0 text-gold-400" /> {company.hours}
+                <Clock className="mt-0.5 size-4 shrink-0 text-gold-400" /> {company.hours}
               </li>
             </ul>
+            <SocialLinks tone="dark" className="mt-5" />
           </div>
         </div>
 

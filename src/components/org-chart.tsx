@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, X } from "lucide-react";
 import { useState } from "react";
-import { leadership } from "@/lib/data";
+import { leadership, managerContact } from "@/lib/data";
 import { EASE_OUT } from "@/lib/motion";
 import { cn, slugify } from "@/lib/utils";
 
@@ -79,6 +79,19 @@ export function OrgChart() {
               </button>
               <p className="text-xs font-bold tracking-widest text-gold-600 uppercase">Leadership role</p>
               <h3 className="mt-2 pr-8 font-display text-2xl font-semibold">{role.title}</h3>
+              {role.title === managerContact.title && managerContact.name && (
+                <div className="mt-4 rounded-xl bg-subtle p-4 text-sm">
+                  <p className="font-semibold">{managerContact.name}</p>
+                  {managerContact.phones.map((p) => (
+                    <a key={p.tel} href={`tel:${p.tel}`} className="block tabular-nums hover:underline">
+                      {p.display}
+                    </a>
+                  ))}
+                  <a href={`mailto:${managerContact.email}`} className="block break-all hover:underline">
+                    {managerContact.email}
+                  </a>
+                </div>
+              )}
               <p className="mt-4 leading-relaxed text-muted">{role.purpose}</p>
               <h4 className="mt-6 text-sm font-semibold">Key responsibilities</h4>
               <ul className="mt-3 grid gap-2 text-sm">

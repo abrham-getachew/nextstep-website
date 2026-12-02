@@ -43,12 +43,50 @@ export const company = {
   tagline: "Your future, our guidance.",
   description:
     "Nextstep Education Consultancy provides professional, subject-specific education consultancy across Ethiopia: curriculum review, teacher development, assessment design, research and school improvement.",
-  // Placeholder contact details: replace with the real ones before launch.
-  email: "info@nextstep-edu.et",
-  phone: "+251 911 000 000",
-  address: "Addis Ababa, Ethiopia",
+  // Contact details supplied by the client.
+  email: "tbbkal@gmail.com",
+  phones: [
+    { display: "0911 72 24 43", tel: "+251911722443" },
+    { display: "0709 72 24 43", tel: "+251709722443" },
+  ],
+  address: "YZ Building, 2nd Floor, Tor Hailoch, Addis Ababa, Ethiopia",
+  addressLocal: "ጦር ኃይሎች",
+  // Area-level pin until the client sends the exact Google Maps link for the building.
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Tor Hailoch, Addis Ababa, Ethiopia"),
+  // Still the drafted default: the client has not confirmed office hours.
   hours: "Mon – Fri, 8:30 AM – 5:30 PM (EAT)",
 };
+
+/**
+ * Manager shown with full contact details (client request).
+ * Rendered only once `name` is filled in.
+ */
+export const managerContact = {
+  name: "",
+  title: "Managing Director / General Manager",
+  phones: company.phones,
+  email: company.email,
+};
+
+export type SocialKey = "facebook" | "telegram" | "whatsapp" | "tiktok" | "linkedin" | "youtube";
+
+/** Social profiles. Only entries with a URL are shown on the site. */
+export const socials: { key: SocialKey; label: string; url: string }[] = [
+  { key: "facebook", label: "Facebook", url: "" },
+  { key: "telegram", label: "Telegram", url: "https://t.me/+251911722443" },
+  { key: "whatsapp", label: "WhatsApp", url: "https://wa.me/251911722443" },
+  { key: "tiktok", label: "TikTok", url: "" },
+  { key: "linkedin", label: "LinkedIn", url: "" },
+  { key: "youtube", label: "YouTube", url: "" },
+];
+export const activeSocials = socials.filter((s) => s.url);
+
+/**
+ * Consultant photos, keyed by position slug. Drop the file in /public/team and add an entry, e.g.
+ *   "mathematics-education-consultant": { src: "/team/mathematics.jpg", alt: "Mathematics Education Consultant" },
+ * The client will send the Mathematics specialist's photo; until then the subject icon is shown.
+ */
+export const consultantPhotos: Record<string, { src: string; alt: string }> = {};
 
 /* ------------------------------------------------------------------ */
 /* Departments                                                         */

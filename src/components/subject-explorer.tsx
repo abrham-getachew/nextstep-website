@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { subjectCategories, subjects, type Subject, type SubjectCategory } from "@/lib/data";
+import { consultantPhotos, subjectCategories, subjects, type Subject, type SubjectCategory } from "@/lib/data";
 import { EASE_DRAWER, EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { buttonClasses } from "./ui/button";
@@ -233,9 +233,14 @@ function SubjectModal({ subject, onClose }: { subject: Subject | null; onClose: 
             >
               <X className="size-4" />
             </button>
-            <span className="grid size-14 place-items-center rounded-lg bg-navy-900 text-gold-300">
-              <subject.icon className="size-7" />
-            </span>
+            {consultantPhotos[subject.slug] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={consultantPhotos[subject.slug].src} alt={consultantPhotos[subject.slug].alt} className="size-20 rounded-2xl object-cover" />
+            ) : (
+              <span className="grid size-14 place-items-center rounded-xl bg-navy-900 text-gold-300">
+                <subject.icon className="size-7" />
+              </span>
+            )}
             <p className="mt-5 text-xs font-bold tracking-widest text-gold-600 uppercase">{subject.category}</p>
             <h2 id="subject-modal-title" className="mt-1 font-display text-3xl font-semibold">
               {subject.position}

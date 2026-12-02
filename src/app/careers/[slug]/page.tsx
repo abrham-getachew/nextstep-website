@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Briefcase, Clock, GraduationCap, MapPin, UserCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { JdToc, PrintButton } from "@/components/jd-toc";
 import { ButtonLink } from "@/components/ui/button";
-import { departments, getPosition, positions } from "@/lib/data";
+import { consultantPhotos, departments, getPosition, positions } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -62,9 +63,13 @@ export default async function PositionPage({ params }: Props) {
           </Link>
           <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex items-start gap-5">
-              <span className="hidden size-16 shrink-0 place-items-center rounded-lg bg-navy-900 sm:grid text-gold-300 dark:bg-gold-400 dark:text-navy-950">
+              {consultantPhotos[p.slug] ? (
+                <Image src={consultantPhotos[p.slug].src} alt={consultantPhotos[p.slug].alt} width={96} height={96} className="size-20 shrink-0 rounded-2xl object-cover sm:size-24" />
+              ) : (
+                <span className="hidden size-16 shrink-0 place-items-center rounded-lg bg-navy-900 sm:grid text-gold-300 dark:bg-gold-400 dark:text-navy-950">
                 <Icon className="size-8" />
               </span>
+              )}
               <div>
                 {p.isReferenceExample && (
                   <span className="mb-2 inline-block rounded-full bg-gold-400 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-navy-950 uppercase">

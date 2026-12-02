@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, Navigation, Phone, UserRound, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { ContactForm } from "@/components/forms/contact-form";
 import { PageHero } from "@/components/ui/section";
-import { company, subjects } from "@/lib/data";
+import { SocialLinks } from "@/components/social-links";
+import { activeSocials, company, managerContact, subjects } from "@/lib/data";
 import { SERVICE_OPTIONS } from "@/lib/validations";
 
 export const metadata: Metadata = {
@@ -29,6 +31,20 @@ const faqs = [
   },
 ];
 
+function InfoCard({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-4 rounded-2xl border border-line bg-card p-5">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-navy-900 text-gold-300 dark:bg-gold-400 dark:text-navy-950">
+        <Icon className="size-4" />
+      </span>
+      <div className="min-w-0">
+        <p className="mb-1 text-xs font-bold tracking-widest text-muted uppercase">{label}</p>
+        {children}
+      </div>
+    </li>
+  );
+}
+
 type Props = { searchParams: Promise<{ service?: string; subject?: string }> };
 
 export default async function ContactPage({ searchParams }: Props) {
@@ -36,13 +52,6 @@ export default async function ContactPage({ searchParams }: Props) {
   // Only accept known values from the URL; ignore anything else.
   const defaultService = SERVICE_OPTIONS.some((o) => o.value === sp.service) ? sp.service : undefined;
   const defaultSubject = subjects.some((s) => s.name === sp.subject) ? sp.subject : undefined;
-
-  const info = [
-    { icon: MapPin, label: "Visit us", value: company.address },
-    { icon: Mail, label: "Email", value: company.email, href: `mailto:${company.email}` },
-    { icon: Phone, label: "Call", value: company.phone, href: `tel:${company.phone.replace(/\s/g, "")}` },
-    { icon: Clock, label: "Office hours", value: company.hours },
-  ];
 
   return (
     <>
@@ -61,24 +70,54 @@ export default async function ContactPage({ searchParams }: Props) {
 
           <aside className="flex flex-col gap-6">
             <ul className="grid gap-3">
-              {info.map(({ icon: Icon, label, value, href }) => (
-                <li key={label} className="flex items-start gap-4 rounded-lg border border-line bg-card p-5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-navy-900 text-gold-300 dark:bg-gold-400 dark:text-navy-950">
-                    <Icon className="size-4" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold tracking-widest text-muted uppercase">{label}</p>
-                    {href ? (
-                      <a href={href} className="mt-0.5 block font-medium hover:text-gold-600">
-                        {value}
-                      </a>
-                    ) : (
-                      <p className="mt-0.5 font-medium">{value}</p>
-                    )}
-                  </div>
-                </li>
-              ))}
+              <InfoCard icon={MapPin} label="Visit us">
+                <p className="font-medium">{company.address}</p>
+                <p className="text-sm text-muted">{company.addressLocal}</p>
+                <a
+                  href={company.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-gold-700 hover:underline dark:text-gold-300"
+                >
+                  <Navigation className="size-3.5" /> Get directions
+                </a>
+              </InfoCard>
+              <InfoCard icon={Phone} label="Call">
+                {company.phones.map((p) => (
+                  <a key={p.tel} href={`tel:${p.tel}`} className="block font-medium tabular-nums hover:text-gold-600">
+                    {p.display}
+                  </a>
+                ))}
+              </InfoCard>
+              <InfoCard icon={Mail} label="Email">
+                <a href={`mailto:${company.email}`} className="block font-medium break-all hover:text-gold-600">
+                  {company.email}
+                </a>
+              </InfoCard>
+              <InfoCard icon={Clock} label="Office hours">
+                <p className="font-medium">{company.hours}</p>
+              </InfoCard>
+              {managerContact.name && (
+                <InfoCard icon={UserRound} label={managerContact.title}>
+                  <p className="font-semibold">{managerContact.name}</p>
+                  {managerContact.phones.map((p) => (
+                    <a key={p.tel} href={`tel:${p.tel}`} className="block text-sm tabular-nums hover:text-gold-600">
+                      {p.display}
+                    </a>
+                  ))}
+                  <a href={`mailto:${managerContact.email}`} className="block text-sm break-all hover:text-gold-600">
+                    {managerContact.email}
+                  </a>
+                </InfoCard>
+              )}
             </ul>
+
+            {activeSocials.length > 0 && (
+              <div>
+                <h2 className="mb-3 font-display text-xl font-semibold">Follow and message us</h2>
+                <SocialLinks />
+              </div>
+            )}
 
             <div>
               <h2 className="mb-3 font-display text-xl font-semibold">Frequently asked</h2>
