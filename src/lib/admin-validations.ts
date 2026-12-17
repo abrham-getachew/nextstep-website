@@ -97,6 +97,7 @@ export const profileSchema = z
           .map((p) => p.replace(/\s+/g, " ").trim())
           .filter(Boolean),
       ),
+    qualifications: lines(10, 200, "Qualifications"),
     helpsWith: lines(12, 200, "How they can help").refine((a) => a.length > 0, "Add at least one line"),
     worksWith: lines(10, 60, "Works with"),
     showStats: z.boolean(),

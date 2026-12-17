@@ -44,12 +44,12 @@ export const company = {
   description:
     "Nextstep Education Consultancy provides professional, subject-specific education consultancy across Ethiopia: curriculum review, teacher development, assessment design, research and school improvement.",
   // Contact details supplied by the client.
-  email: "tbbkal@gmail.com",
+  email: "nextstepeducation2019@gmail.com",
   phones: [
     { display: "0911 72 24 43", tel: "+251911722443" },
     { display: "0709 72 24 43", tel: "+251709722443" },
   ],
-  address: "YZ Building, 2nd Floor, Tor Hailoch, Addis Ababa, Ethiopia",
+  address: "Menaye Building, 2nd Floor, Tor Hailoch, Addis Ababa, Ethiopia",
   addressLocal: "ጦር ኃይሎች",
   // Area-level pin until the client sends the exact Google Maps link for the building.
   mapUrl: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Tor Hailoch, Addis Ababa, Ethiopia"),
@@ -62,7 +62,7 @@ export const company = {
  * Every request goes through the manager: specialists are never contacted directly.
  */
 export const managerContact = {
-  name: "Tilahun Belayneh",
+  name: "Tilahun Belayneh Bezabeh",
   title: "Managing Director / General Manager",
   phones: company.phones,
   email: company.email,
@@ -72,8 +72,8 @@ export type SocialKey = "facebook" | "telegram" | "whatsapp" | "tiktok" | "linke
 
 /** Social profiles. Only entries with a URL are shown on the site. */
 export const socials: { key: SocialKey; label: string; url: string }[] = [
-  { key: "facebook", label: "Facebook", url: "" },
-  { key: "telegram", label: "Telegram", url: "https://t.me/+251911722443" },
+  { key: "facebook", label: "Facebook", url: "https://www.facebook.com/profile.php?id=61597630221422" },
+  { key: "telegram", label: "Telegram", url: "https://t.me/a2z13" },
   { key: "whatsapp", label: "WhatsApp", url: "https://wa.me/251911722443" },
   { key: "tiktok", label: "TikTok", url: "" },
   { key: "linkedin", label: "LinkedIn", url: "" },
@@ -101,6 +101,8 @@ export type ConsultantProfile = {
   /** Other roles this person holds (position slugs). */
   alsoHolds?: string[];
   subject?: string;
+  /** Degrees and diplomas, highest first. */
+  qualifications?: string[];
   bio: string[];
   helpsWith: string[];
   worksWith: string[];
@@ -114,41 +116,6 @@ export type ConsultantProfile = {
     reviews?: number;
   };
 };
-
-// Only facts the client has given: name, role and that he consults for anyone who wants support.
-export const consultantProfiles: ConsultantProfile[] = [
-  {
-    slug: "tilahun-belayneh",
-    name: "Tilahun Belayneh",
-    positionSlug: "mathematics-education-consultant",
-    alsoHolds: ["managing-director-general-manager"],
-    subject: "Mathematics",
-    bio: [
-      "Tilahun Belayneh is the Managing Director of Nextstep Education Consultancy and its Mathematics Education Consultant. He offers mathematics consultancy to anyone who wants it: schools, teachers, parents and students.",
-      "He helps strengthen how mathematics is taught and learned, from curriculum and lesson planning to assessment, exam preparation and support for learners who find mathematics difficult.",
-    ],
-    helpsWith: [
-      "Building conceptual understanding, problem solving and mathematical reasoning",
-      "Support for learners who struggle with foundational mathematics",
-      "Lesson plans, worked examples and teaching materials",
-      "Competency-based tests, model questions and national-exam preparation",
-      "Training and classroom feedback for mathematics teachers",
-      "Reviewing mathematics curricula, textbooks and teachers' guides",
-    ],
-    worksWith: ["Schools and school leaders", "Mathematics teachers", "Parents and students", "Education offices and NGOs"],
-    // PLACEHOLDER figures for the MVP: replace with the real numbers from the client before launch.
-    stats: { consultations: 500 },
-  },
-];
-
-export const getProfile = (slug: string) => consultantProfiles.find((p) => p.slug === slug);
-export const profileForPosition = (positionSlug: string) =>
-  consultantProfiles.find((p) => p.positionSlug === positionSlug || p.alsoHolds?.includes(positionSlug));
-
-/** Names of people in each role, keyed by position slug. */
-export const teamNames: Record<string, string> = Object.fromEntries(
-  consultantProfiles.flatMap((p) => [p.positionSlug, ...(p.alsoHolds ?? [])].map((slug) => [slug, p.name])),
-);
 
 /* ------------------------------------------------------------------ */
 /* Departments                                                         */
@@ -464,6 +431,102 @@ export const subjects: Subject[] = [
     "Train teachers in formative and continuous assessment practices.",
   ]),
 ];
+
+/* ------------------------------------------------------------------ */
+/* The specialists themselves                                          */
+/* ------------------------------------------------------------------ */
+
+/** A subject specialist. "How they can help" starts from the subject's own focus areas; edit it per person in the admin. */
+function specialist(name: string, subjectName: string, rest: Pick<ConsultantProfile, "qualifications" | "bio">): ConsultantProfile {
+  const subject = subjects.find((x) => x.name === subjectName)!;
+  return { slug: slugify(name), name, positionSlug: subject.slug, subject: subject.name, helpsWith: subject.focus, worksWith: [], ...rest };
+}
+
+// Facts from the client's "Profile Subject Specialist" document (December 2026).
+// Their personal emails and phone numbers are deliberately NOT here: all contact goes through the manager.
+export const consultantProfiles: ConsultantProfile[] = [
+  {
+    slug: "tilahun-belayneh",
+    name: "Tilahun Belayneh Bezabeh",
+    positionSlug: "mathematics-education-consultant",
+    alsoHolds: ["managing-director-general-manager"],
+    subject: "Mathematics",
+    qualifications: ["M.Sc. in Mathematics (Differential Equations), Addis Ababa University", "B.Sc. in Mathematics, Addis Ababa University"],
+    bio: [
+      "Tilahun Belayneh is the Managing Director of Nextstep Education Consultancy and its Mathematics specialist, with over 20 years of service in the education sector.",
+      "This includes 7 years teaching Mathematics at Dire Dawa University, 9 years teaching at high schools and colleges in Addis Ababa, and 5 years as a Mathematics Subject Specialist at Ethio-Parent School and South West Academy. Tilahun has been a Mathematics Subject Specialist at Cruise Steps Schools since 2016 E.C.",
+    ],
+    helpsWith: [
+      "Building conceptual understanding, problem solving and mathematical reasoning",
+      "Support for learners who struggle with foundational mathematics",
+      "Lesson plans, worked examples and teaching materials",
+      "Competency-based tests, model questions and national-exam preparation",
+      "Training and classroom feedback for mathematics teachers",
+      "Reviewing mathematics curricula, textbooks and teachers' guides",
+    ],
+    worksWith: ["Schools and school leaders", "Mathematics teachers", "Parents and students", "Education offices and NGOs"],
+    // PLACEHOLDER figure for the MVP: replace with the real number from the client before launch.
+    stats: { consultations: 500 },
+  },
+  specialist("Yosef Mehret Mengistu", "Physics", {
+    qualifications: ["M.Sc. in Nuclear Physics, Addis Ababa University", "B.Sc. in General Physics, Addis Ababa University"],
+    bio: [
+      "Yosef Mehret has 20 years of teaching experience in public and private secondary schools.",
+      "Yosef also brings 10 years of experience developing environmental science and physics curriculum materials at the Ministry of Education, and 10 years as a Physics Subject Specialist at South West Academy.",
+    ],
+  }),
+  specialist("Mekonnen Zeleke Dadi", "English", {
+    qualifications: ["Graduate-level work in Teaching English as a Foreign Language (TEFL), Addis Ababa University", "B.A. in English, Addis Ababa University"],
+    bio: [
+      "Mekonnen Zeleke taught English for 9 years at Assendabo High School and for 22 years at Jimma University.",
+      "Mekonnen then spent 3 years as a subject specialist at South West Academy, and has been a subject specialist at Cruise Steps School since 2016 E.C.",
+    ],
+  }),
+  specialist("Amare Legesse Sewye", "Chemistry", {
+    qualifications: ["B.Sc. in Chemistry, Addis Ababa University"],
+    bio: [
+      "Amare Legesse has 34 years of teaching experience and 7 years of experience as a Chemistry subject expert at South West Academy.",
+      "As a member of writing teams, Amare has contributed to about five chemistry student textbooks and many reference materials, and currently works as a Chemistry subject expert at Cruise Steps School.",
+    ],
+  }),
+  specialist("Amare Gebru Tesfatsion", "Geography", {
+    qualifications: [
+      "Ph.D. Fellow in International and Comparative Education, Addis Ababa University",
+      "M.A. in Social Psychology, Addis Ababa University",
+      "M.A. in Special Needs and Inclusive Education, Addis Ababa University",
+      "Higher Diploma in University Teaching, Bonga University",
+      "B.Ed. in Geography and History",
+    ],
+    bio: [
+      "Amare Gebru has over 40 years of service in the education sector. This includes 12 years in teaching, research and director positions at Bonga University, 10 years as an Examination Development Expert at the National Educational Assessment and Examinations Agency, and 20 years teaching in high schools and a teacher education college.",
+      "Amare also has 3 years of concurrent experience as a subject specialist at South West Academy and Cruise Steps Schools.",
+    ],
+  }),
+  specialist("Fekadu Worku Gebremariam", "Biology", {
+    qualifications: ["M.Sc. in Applied Genetics, Addis Ababa University", "B.Sc. in Biology, Addis Ababa University"],
+    bio: [
+      "Fekadu Worku has 29 years of teaching experience and 7 years of experience as a Biology subject expert.",
+      // The document reads "currently working at Cruise Steps School as South West Academy Biology subject expert": to confirm.
+      "As a member of writing teams, Fekadu has contributed to about five biology student textbooks and many reference materials, and currently works as a Biology subject expert with Cruise Steps School and South West Academy.",
+    ],
+  }),
+  specialist("Seleshi Bekele Meressa", "History", {
+    qualifications: ["M.A. in Developmental Studies, Addis Ababa University", "B.A. in History, Addis Ababa University"],
+    bio: [
+      "Seleshi Bekele has over 20 years of service in the education sector, including 16 years teaching at high schools and colleges in Addis Ababa.",
+      "Seleshi has been a History Subject Specialist at South West Academy since 2015 E.C.",
+    ],
+  }),
+];
+
+export const getProfile = (slug: string) => consultantProfiles.find((p) => p.slug === slug);
+export const profileForPosition = (positionSlug: string) =>
+  consultantProfiles.find((p) => p.positionSlug === positionSlug || p.alsoHolds?.includes(positionSlug));
+
+/** Names of people in each role, keyed by position slug. */
+export const teamNames: Record<string, string> = Object.fromEntries(
+  consultantProfiles.flatMap((p) => [p.positionSlug, ...(p.alsoHolds ?? [])].map((slug) => [slug, p.name])),
+);
 
 /* ------------------------------------------------------------------ */
 /* Cross-cutting professional services (9)                             */

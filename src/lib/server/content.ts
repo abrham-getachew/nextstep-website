@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { defaultContent, type SiteContent } from "@/lib/content";
+import { applyClientUpdates, defaultContent, type SiteContent } from "@/lib/content";
 import { kvGet } from "./store";
 
 export const CONTENT_KEY = "content";
@@ -10,13 +10,15 @@ export const getContent = cache(async (): Promise<SiteContent> => {
   try {
     const saved = await kvGet<Partial<SiteContent>>(CONTENT_KEY);
     if (!saved) return defaultContent;
-    return {
+    return applyClientUpdates({
       contact: { ...defaultContent.contact, ...saved.contact },
       manager: { ...defaultContent.manager, ...saved.manager },
       socials: saved.socials ?? defaultContent.socials,
       profiles: saved.profiles ?? defaultContent.profiles,
       jobs: saved.jobs ?? defaultContent.jobs,
-    };
+      revision: saved.revision,
+      seeded: saved.seeded,
+    });
   } catch (e) {
     console.error("[content] falling back to defaults:", e);
     return defaultContent;

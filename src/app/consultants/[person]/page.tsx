@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowRight, CircleCheck, Quote, Star, Users } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, CircleCheck, GraduationCap, Quote, Star, Users } from "lucide-react";
 import { ManagerContact } from "@/components/manager-contact";
 import { ContactForm } from "@/components/forms/contact-form";
 import { ReviewForm } from "@/components/review-form";
@@ -154,18 +154,35 @@ export default async function ProfilePage({ params }: Props) {
             </ul>
           </Reveal>
           <div className="grid gap-6">
-            <Reveal delay={0.06} className="rounded-3xl border border-line bg-card p-7 sm:p-9">
-              <h2 className="flex items-center gap-2 font-display text-2xl font-semibold">
-                <Users className="size-5 text-gold-600" /> Works with
-              </h2>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {profile.worksWith.map((w) => (
-                  <li key={w} className="rounded-full border border-line bg-subtle px-3.5 py-1.5 text-sm">
-                    {w}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
+            {!!profile.qualifications?.length && (
+              <Reveal delay={0.06} className="rounded-3xl border border-line bg-card p-7 sm:p-9">
+                <h2 className="flex items-center gap-2 font-display text-2xl font-semibold">
+                  <GraduationCap className="size-5 text-gold-600" /> Qualifications
+                </h2>
+                <ul className="mt-5 grid gap-3 text-sm leading-relaxed">
+                  {profile.qualifications.map((q) => (
+                    <li key={q} className="flex gap-3">
+                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-gold-500" />
+                      {q}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            )}
+            {profile.worksWith.length > 0 && (
+              <Reveal delay={0.06} className="rounded-3xl border border-line bg-card p-7 sm:p-9">
+                <h2 className="flex items-center gap-2 font-display text-2xl font-semibold">
+                  <Users className="size-5 text-gold-600" /> Works with
+                </h2>
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {profile.worksWith.map((w) => (
+                    <li key={w} className="rounded-full border border-line bg-subtle px-3.5 py-1.5 text-sm">
+                      {w}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            )}
             <Reveal delay={0.1} className="rounded-3xl bg-navy-900 p-7 text-white sm:p-9">
               <h2 className="font-display text-xl font-semibold">Prefer to talk first?</h2>
               <ManagerContact manager={manager} tone="dark" className="mt-4" />

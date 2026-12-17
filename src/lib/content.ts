@@ -42,6 +42,10 @@ export type SiteContent = {
   socials: { key: SocialKey; label: string; url: string }[];
   profiles: Profile[];
   jobs: Job[];
+  /** Which client update (see `applyClientUpdates`) this content already includes. */
+  revision?: number;
+  /** Slugs of built-in specialists already added once, so deleting one in the admin is permanent. */
+  seeded?: string[];
 };
 
 export const defaultContent: SiteContent = {
@@ -57,6 +61,8 @@ export const defaultContent: SiteContent = {
   socials,
   profiles: consultantProfiles.map((p) => ({ ...p, photo: consultantPhotos[p.positionSlug]?.src })),
   jobs: [],
+  revision: 2,
+  seeded: consultantProfiles.map((p) => p.slug),
 };
 
 /** Ethiopian numbers: "0911 72 24 43" -> "+251911722443". International numbers are kept as typed. */
@@ -98,6 +104,61 @@ export function managementTeam(profiles: Profile[]) {
     const p = profiles.find((x) => rolesOf(x).includes(r.slug));
     return p ? [{ profile: p, role: r }] : [];
   });
+}
+
+/** Values the site shipped with before the client's December 2026 document. */
+const BEFORE = {
+  email: "tbbkal@gmail.com",
+  address: "YZ Building, 2nd Floor, Tor Hailoch, Addis Ababa, Ethiopia",
+  telegram: "https://t.me/+251911722443",
+  facebook: "",
+  name: "Tilahun Belayneh",
+  bioStart: "Tilahun Belayneh is the Managing Director of Nextstep Education Consultancy and its Mathematics Education Consultant.",
+};
+
+/**
+ * Brings content saved earlier in the admin up to date with the client's document.
+ * Only values nobody changed are replaced, and each update happens once: anything saved afterwards wins.
+ * A specialist whose subject is already taken by someone else is added as soon as that subject is free.
+ */
+export function applyClientUpdates(saved: SiteContent): SiteContent {
+  const next = { ...saved };
+  const def = defaultContent;
+
+  if ((saved.revision ?? 1) < 2) {
+    const swap = (value: string, before: string, after: string) => (value === before ? after : value);
+    next.contact = {
+      ...saved.contact,
+      email: swap(saved.contact.email, BEFORE.email, def.contact.email),
+      address: swap(saved.contact.address, BEFORE.address, def.contact.address),
+    };
+    next.manager = { ...saved.manager, name: swap(saved.manager.name, BEFORE.name, def.manager.name) };
+    next.socials = saved.socials.map((s) => {
+      const after = def.socials.find((d) => d.key === s.key)?.url ?? s.url;
+      return s.key === "telegram" || s.key === "facebook" ? { ...s, url: swap(s.url, BEFORE[s.key], after) } : s;
+    });
+    const md = def.profiles.find((p) => p.slug === "tilahun-belayneh")!;
+    next.profiles = saved.profiles.map((p) =>
+      p.slug === md.slug
+        ? {
+            ...p,
+            name: swap(p.name, BEFORE.name, md.name),
+            bio: p.bio[0]?.startsWith(BEFORE.bioStart) ? md.bio : p.bio,
+            qualifications: p.qualifications ?? md.qualifications,
+          }
+        : p,
+    );
+    next.revision = 2;
+  }
+
+  // Tilahun was always built in, so is never added back after a delete.
+  const seeded = new Set([...(saved.seeded ?? []), "tilahun-belayneh"]);
+  const held = new Set(next.profiles.flatMap(rolesOf));
+  const slugs = new Set(next.profiles.map((p) => p.slug));
+  const added = def.profiles.filter((p) => !seeded.has(p.slug) && !slugs.has(p.slug) && !held.has(p.positionSlug));
+  next.profiles = [...next.profiles, ...added];
+  next.seeded = [...seeded, ...added.map((p) => p.slug)];
+  return next;
 }
 
 /** Open vacancies whose deadline has not passed (Addis Ababa date). */

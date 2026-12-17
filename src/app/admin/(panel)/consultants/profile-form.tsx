@@ -186,6 +186,16 @@ export function ProfileForm({
           <Field id="bio" label="About" required error={e.bio} hint="Leave an empty line between paragraphs">
             <Textarea id="bio" name="bio" defaultValue={profile?.bio.join("\n\n")} required maxLength={3000} invalid={!!e.bio} aria-describedby={describedBy("bio", e.bio, "Leave an empty line between paragraphs")} />
           </Field>
+          <Field id="qualifications" label="Qualifications" error={e.qualifications} hint="One per line, highest first">
+            <Textarea
+              id="qualifications"
+              name="qualifications"
+              defaultValue={profile?.qualifications?.join("\n")}
+              invalid={!!e.qualifications}
+              aria-describedby={describedBy("qualifications", e.qualifications, "One per line, highest first")}
+              className="min-h-24"
+            />
+          </Field>
           <Field id="helpsWith" label="How they can help" required error={e.helpsWith} hint="One item per line, up to 12">
             <Textarea id="helpsWith" name="helpsWith" defaultValue={profile?.helpsWith.join("\n")} required invalid={!!e.helpsWith} aria-describedby={describedBy("helpsWith", e.helpsWith, "One item per line, up to 12")} />
           </Field>
