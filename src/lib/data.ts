@@ -84,10 +84,16 @@ export const activeSocials = socials.filter((s) => s.url);
 /**
  * Consultant photos, keyed by position slug. Drop the file in /public/photos and add an entry, e.g.
  *   "mathematics-education-consultant": { src: "/photos/mathematics.jpg", alt: "Mathematics Education Consultant" },
- * The client will send the Mathematics specialist's photo; until then the subject icon is shown.
+ * Subjects without a photo show the subject icon.
  */
 export const consultantPhotos: Record<string, { src: string; alt: string }> = {
   "mathematics-education-consultant": { src: "/photos/mathematics.jpg", alt: "Mathematics Education Consultant at Nextstep" },
+  "physics-education-consultant": { src: "/photos/physics.jpg", alt: "Physics Education Consultant at Nextstep" },
+  "chemistry-education-consultant": { src: "/photos/chemistry.jpg", alt: "Chemistry Education Consultant at Nextstep" },
+  "biology-education-consultant": { src: "/photos/biology.jpg", alt: "Biology Education Consultant at Nextstep" },
+  "english-language-education-consultant": { src: "/photos/english.jpg", alt: "English Language Education Consultant at Nextstep" },
+  "history-education-consultant": { src: "/photos/history.jpg", alt: "History Education Consultant at Nextstep" },
+  "geography-education-consultant": { src: "/photos/geography.jpg", alt: "Geography Education Consultant at Nextstep" },
 };
 
 /* ------------------------------------------------------------------ */

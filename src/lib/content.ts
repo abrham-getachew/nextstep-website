@@ -61,7 +61,7 @@ export const defaultContent: SiteContent = {
   socials,
   profiles: consultantProfiles.map((p) => ({ ...p, photo: consultantPhotos[p.positionSlug]?.src })),
   jobs: [],
-  revision: 2,
+  revision: 3,
   seeded: consultantProfiles.map((p) => p.slug),
 };
 
@@ -148,7 +148,11 @@ export function applyClientUpdates(saved: SiteContent): SiteContent {
           }
         : p,
     );
-    next.revision = 2;
+  }
+  if ((saved.revision ?? 1) < 3) {
+    // The specialists' photos arrived after their profiles.
+    next.profiles = next.profiles.map((p) => (p.photo ? p : { ...p, photo: def.profiles.find((d) => d.slug === p.slug)?.photo }));
+    next.revision = 3;
   }
 
   // Tilahun was always built in, so is never added back after a delete.
