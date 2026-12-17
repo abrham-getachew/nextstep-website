@@ -94,6 +94,7 @@ export const consultantPhotos: Record<string, { src: string; alt: string }> = {
   "english-language-education-consultant": { src: "/photos/english.jpg", alt: "English Language Education Consultant at Nextstep" },
   "history-education-consultant": { src: "/photos/history.jpg", alt: "History Education Consultant at Nextstep" },
   "geography-education-consultant": { src: "/photos/geography.jpg", alt: "Geography Education Consultant at Nextstep" },
+  "deputy-general-manager": { src: "/photos/deputy-general-manager.jpg", alt: "Deputy General Manager of Nextstep" },
 };
 
 /* ------------------------------------------------------------------ */
@@ -523,6 +524,22 @@ export const consultantProfiles: ConsultantProfile[] = [
       "Seleshi has been a History Subject Specialist at South West Academy since 2015 E.C.",
     ],
   }),
+  {
+    // Only the name, photo and role are known so far: the text describes the role (job description manual), not the person's career.
+    slug: "meseret-molla-mequanint",
+    name: "Meseret Molla Mequanint",
+    positionSlug: "deputy-general-manager",
+    bio: [
+      "Meseret Molla is the Deputy General Manager of Nextstep Education Consultancy, supporting the Managing Director in running day-to-day operations and coordinating departments so that projects are delivered on time and to standard.",
+    ],
+    helpsWith: [
+      "Coordinating the work of all departments and resolving cross-team issues",
+      "Monitoring project portfolios, timelines and resources",
+      "Acting on behalf of the Managing Director when delegated",
+      "Leading internal policy development and operational improvement",
+    ],
+    worksWith: [],
+  },
 ];
 
 export const getProfile = (slug: string) => consultantProfiles.find((p) => p.slug === slug);
