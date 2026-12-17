@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { Activity, ArrowRight, ArrowUpRight, ClipboardList, Compass, Users } from "lucide-react";
+import { AnnouncementCard } from "@/components/announcement-card";
 import { Hero } from "@/components/home/hero";
 import { JdStandard } from "@/components/home/jd-standard";
 import { ButtonLink } from "@/components/ui/button";
 import { Counter, Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section";
+import { liveAnnouncements } from "@/lib/content";
 import { departments, services, stats, subjects } from "@/lib/data";
+import { getContent } from "@/lib/server/content";
 
 const process = [
   { icon: Compass, title: "Assess", text: "We review curricula, observe classrooms and analyse learner data to find the real gaps." },
@@ -17,7 +20,8 @@ const process = [
 const card =
   "rounded-2xl border border-line bg-card transition-[transform,border-color,box-shadow] duration-200 ease-out-strong hover:-translate-y-1 hover:border-gold-400 hover:shadow-lg hover:shadow-navy-950/5";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const news = liveAnnouncements((await getContent()).announcements).slice(0, 3);
   const rowA = subjects.slice(0, 13);
   const rowB = subjects.slice(13);
 
@@ -38,6 +42,29 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Latest announcements: only when there is something to show */}
+      {news.length > 0 && (
+        <section className="pt-24 sm:pt-32">
+          <div className="container-page">
+            <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+              <SectionHeading eyebrow="Announcements" title="Latest from Nextstep" />
+              <ButtonLink href="/announcements" variant="outline">
+                All announcements <ArrowRight className="size-4" />
+              </ButtonLink>
+            </div>
+            <ul className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {news.map((a, i) => (
+                <li key={a.id}>
+                  <Reveal delay={i * 0.06} className="h-full">
+                    <AnnouncementCard item={a} />
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Structure */}
       <section className="py-24 sm:py-32">

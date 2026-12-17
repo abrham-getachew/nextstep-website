@@ -29,6 +29,23 @@ export type Job = {
   postedAt: string;
 };
 
+/** News posted from the admin, shown on /announcements and the homepage. */
+export type Announcement = {
+  id: string;
+  title: string;
+  body: string;
+  /** Photo or flyer: an uploaded image (/api/media/...). */
+  photo?: string;
+  /** Optional button. `linkUrl` is a full https:// address or a page on this site such as /contact. */
+  linkLabel: string;
+  linkUrl: string;
+  /** YYYY-MM-DD, last day it is shown. Empty: no end date. */
+  until: string;
+  pinned: boolean;
+  published: boolean;
+  postedAt: string;
+};
+
 export type SiteContent = {
   contact: {
     email: string;
@@ -42,6 +59,7 @@ export type SiteContent = {
   socials: { key: SocialKey; label: string; url: string }[];
   profiles: Profile[];
   jobs: Job[];
+  announcements: Announcement[];
   /** Which client update (see `applyClientUpdates`) this content already includes. */
   revision?: number;
   /** Slugs of built-in specialists already added once, so deleting one in the admin is permanent. */
@@ -61,6 +79,7 @@ export const defaultContent: SiteContent = {
   socials,
   profiles: consultantProfiles.map((p) => ({ ...p, photo: consultantPhotos[p.positionSlug]?.src })),
   jobs: [],
+  announcements: [],
   revision: 3,
   seeded: consultantProfiles.map((p) => p.slug),
 };
@@ -165,7 +184,20 @@ export function applyClientUpdates(saved: SiteContent): SiteContent {
   return next;
 }
 
+/** Today's date in Addis Ababa, YYYY-MM-DD. */
+const addisToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" });
+
 /** Open vacancies whose deadline has not passed (Addis Ababa date). */
-export function openJobs(jobs: Job[], today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" })) {
+export function openJobs(jobs: Job[], today = addisToday()) {
   return jobs.filter((j) => j.open && (!j.deadline || j.deadline >= today));
 }
+
+/** Announcements visitors can see now: pinned first, then newest. */
+export function liveAnnouncements(list: Announcement[], today = addisToday()) {
+  return list
+    .filter((a) => a.published && (!a.until || a.until >= today))
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.postedAt.localeCompare(a.postedAt));
+}
+
+export const formatPosted = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Addis_Ababa" });

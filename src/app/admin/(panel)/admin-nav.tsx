@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BriefcaseBusiness, ExternalLink, FileUser, Inbox, LayoutDashboard, Mail, Menu, Settings, Star, UsersRound, X, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, ExternalLink, FileUser, Inbox, LayoutDashboard, Mail, Megaphone, Menu, Settings, Star, UsersRound, X, type LucideIcon } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { cn } from "@/lib/utils";
 import { SignOutButton } from "./sign-out-button";
@@ -16,6 +16,7 @@ const items: Item[] = [
   { href: "/admin/requests", label: "Consultation requests", icon: Inbox, badge: "requests" },
   { href: "/admin/applications", label: "Job applications", icon: FileUser, badge: "applications" },
   { href: "/admin/jobs", label: "Job vacancies", icon: BriefcaseBusiness },
+  { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
   { href: "/admin/consultants", label: "Consultants & management", icon: UsersRound },
   { href: "/admin/reviews", label: "Clients & reviews", icon: Star },
   { href: "/admin/subscribers", label: "Subscribers", icon: Mail },

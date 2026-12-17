@@ -5,6 +5,7 @@ import { SiteChrome } from "@/components/site-chrome";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { company } from "@/lib/data";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 // Every page shows content the admin can edit (the footer alone has the contact details), so render on
@@ -16,7 +17,7 @@ const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600
 const plexSerif = IBM_Plex_Serif({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-plex-serif", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: { default: `${company.name} · ${company.tagline}`, template: `%s · ${company.shortName}` },
   description: company.description,
   keywords: ["education consultancy", "Ethiopia", "curriculum development", "teacher training", "assessment", "Addis Ababa"],

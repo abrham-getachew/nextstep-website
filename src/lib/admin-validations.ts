@@ -128,6 +128,30 @@ export const jobSchema = z.object({
   open: z.boolean(),
 });
 
+export const announcementSchema = z
+  .object({
+    id: z.string().max(60),
+    title: z.string().trim().min(3, "Title is required").max(140, "Title is too long"),
+    body: z.string().trim().min(10, "Write at least 10 characters").max(5000, "At most 5,000 characters"),
+    linkLabel: z.string().trim().max(40, "At most 40 characters"),
+    linkUrl: z
+      .string()
+      .trim()
+      .max(500, "Link is too long")
+      // A page on this site ("/contact") or a full https address; never javascript: or //other-site.
+      .refine((v) => v === "" || /^\/(?![\/\\])\S*$/.test(v) || (/^https:\/\/\S+$/i.test(v) && URL.canParse(v)), "Use a full https:// link, or a page such as /contact"),
+    until: z
+      .string()
+      .trim()
+      .refine((v) => v === "" || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))), "Enter a valid date"),
+    pinned: z.boolean(),
+    published: z.boolean(),
+    removePhoto: z.boolean(),
+  })
+  .superRefine((d, ctx) => {
+    if (d.linkLabel && !d.linkUrl) ctx.addIssue({ code: "custom", path: ["linkUrl"], message: "Add the link this button opens" });
+  });
+
 export const clientSchema = z.object({
   name: z
     .string()

@@ -16,6 +16,7 @@ export const getContent = cache(async (): Promise<SiteContent> => {
       socials: saved.socials ?? defaultContent.socials,
       profiles: saved.profiles ?? defaultContent.profiles,
       jobs: saved.jobs ?? defaultContent.jobs,
+      announcements: saved.announcements ?? defaultContent.announcements,
       revision: saved.revision,
       seeded: saved.seeded,
     });
