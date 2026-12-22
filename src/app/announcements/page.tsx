@@ -8,6 +8,7 @@ import { getContent } from "@/lib/server/content";
 export const metadata: Metadata = {
   title: "Announcements",
   description: "News, events and notices from Nextstep Education Consultancy.",
+  alternates: { canonical: "/announcements" },
 };
 
 export default async function AnnouncementsPage() {

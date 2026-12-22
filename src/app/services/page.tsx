@@ -9,6 +9,7 @@ import { services } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Services",
   description: "Nine cross-cutting professional services: teacher training, curriculum, research, assessment, school improvement, EdTech and more.",
+  alternates: { canonical: "/services" },
 };
 
 export default function ServicesPage() {

@@ -5,6 +5,7 @@ import { PageHero } from "@/components/ui/section";
 export const metadata: Metadata = {
   title: "Departments",
   description: "Management and leadership, 25 subject consultancies, and nine cross-cutting professional services.",
+  alternates: { canonical: "/departments" },
 };
 
 export default function DepartmentsPage() {

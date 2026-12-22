@@ -12,6 +12,7 @@ import { getContent } from "@/lib/server/content";
 export const metadata: Metadata = {
   title: "Careers & job descriptions",
   description: "Open vacancies at Nextstep Education Consultancy, and every position documented with our 14-part job description standard.",
+  alternates: { canonical: "/careers" },
 };
 
 const formatDeadline = (d: string) =>

@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${profile.name}, ${role.title}`,
     description: profile.bio[0],
+    alternates: { canonical: `/consultants/${profile.slug}` },
     openGraph: profile.photo ? { images: [profile.photo] } : undefined,
   };
 }

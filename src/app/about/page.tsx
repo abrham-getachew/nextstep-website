@@ -11,6 +11,7 @@ import { getContent } from "@/lib/server/content";
 export const metadata: Metadata = {
   title: "About us",
   description: `Learn about ${company.name}, our mission, values and leadership structure.`,
+  alternates: { canonical: "/about" },
 };
 
 const values = [

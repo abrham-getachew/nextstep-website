@@ -18,10 +18,23 @@ const plexSerif = IBM_Plex_Serif({ subsets: ["latin"], weight: ["400", "500", "6
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: `${company.name} · ${company.tagline}`, template: `%s · ${company.shortName}` },
+  // The homepage title names the city and country people search for.
+  title: { default: `${company.name} · Education consultants in Addis Ababa, Ethiopia`, template: `%s · ${company.name}` },
+  alternates: { canonical: "/" },
   description: company.description,
-  keywords: ["education consultancy", "Ethiopia", "curriculum development", "teacher training", "assessment", "Addis Ababa"],
-  openGraph: { type: "website", siteName: company.name, title: company.name, description: company.description, images: ["/logo-original.jpg"] },
+  keywords: [
+    "education consultancy Ethiopia",
+    "education consultant Addis Ababa",
+    "Nextstep Education Consultancy",
+    "curriculum development",
+    "teacher training",
+    "assessment design",
+    "school improvement",
+    "subject specialists",
+  ],
+  // Set GOOGLE_SITE_VERIFICATION in Vercel to verify the site in Google Search Console with an HTML tag.
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
+  openGraph: { type: "website", locale: "en_ET", url: "/", siteName: company.name, title: company.name, description: company.description, images: ["/logo-original.jpg"] },
   icons: { icon: "/icon.svg" },
 };
 

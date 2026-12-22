@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Activity, ArrowRight, ArrowUpRight, ClipboardList, Compass, Users } from "lucide-react";
 import { AnnouncementCard } from "@/components/announcement-card";
+import { OrganizationSchema } from "@/components/organization-schema";
 import { Hero } from "@/components/home/hero";
 import { JdStandard } from "@/components/home/jd-standard";
 import { ButtonLink } from "@/components/ui/button";
@@ -21,12 +22,14 @@ const card =
   "rounded-2xl border border-line bg-card transition-[transform,border-color,box-shadow] duration-200 ease-out-strong hover:-translate-y-1 hover:border-gold-400 hover:shadow-lg hover:shadow-navy-950/5";
 
 export default async function HomePage() {
-  const news = liveAnnouncements((await getContent()).announcements).slice(0, 3);
+  const content = await getContent();
+  const news = liveAnnouncements(content.announcements).slice(0, 3);
   const rowA = subjects.slice(0, 13);
   const rowB = subjects.slice(13);
 
   return (
     <>
+      <OrganizationSchema content={content} />
       <Hero />
 
       {/* Stats */}

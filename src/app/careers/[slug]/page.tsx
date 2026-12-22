@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = getPosition(slug);
   if (!p) return { title: "Position not found" };
-  return { title: p.title, description: p.purpose };
+  return { title: p.title, description: p.purpose, alternates: { canonical: `/careers/${p.slug}` } };
 }
 
 function Block({ id, n, title, children }: { id: string; n: number; title: string; children: ReactNode }) {

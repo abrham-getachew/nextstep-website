@@ -12,6 +12,7 @@ import { SERVICE_OPTIONS } from "@/lib/validations";
 export const metadata: Metadata = {
   title: "Contact & consultation",
   description: "Request a consultation with Nextstep Education Consultancy. We reply within two working days.",
+  alternates: { canonical: "/contact" },
 };
 
 const faqs = [
