@@ -10,7 +10,16 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // "Our team" was renamed to "Consultants": keep old profile links working.
-    return [{ source: "/team/:person", destination: "/consultants/:person", permanent: false }];
+    return [
+      { source: "/team/:person", destination: "/consultants/:person", permanent: false },
+      // The free Vercel address forwards to the company's own domain, so Google and visitors use one address.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "nextstep-website-sigma.vercel.app" }],
+        destination: "https://www.nextstepeducationconsultancy.com/:path*",
+        permanent: true,
+      },
+    ];
   },
   async rewrites() {
     // /team must NOT redirect: an earlier deploy permanently redirected /consultants -> /team and browsers
